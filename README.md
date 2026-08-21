@@ -1,9 +1,9 @@
 # Label-Free Reconstruction of Lineage-Specific Fluorescence Markers from Brightfield Images of Neural Stem Cells
 
-A deep-learning model that predicts lineage-specific fluorescence markers (GFAP, Olig2, NeuN) directly from label-free brightfield microscopy of neural stem cells.
+A deep-learning model that reconstructs lineage-specific fluorescence marker maps (GFAP, Olig2, NeuN) directly from label-free brightfield microscopy of neural stem cells.
 
-<p align="center"><img src="figures/pipeline.png" width="92%" alt="Pipeline overview"></p>
-<p align="center"><sub><em>A single brightfield image is preprocessed and mapped by a U-Net to three fluorescence marker maps. Each cell is supervised only on the marker matching its culture condition, and the model is evaluated by training on one biological replicate and testing on the other.</em></sub></p>
+<p align="center"><img src="figures/pipeline.png" width="94%" alt="Pipeline overview"></p>
+<p align="center"><sub><em>A single brightfield image is preprocessed and mapped by a U-Net to three grayscale fluorescence marker maps. Each cell is supervised only on the marker matching its culture condition, and the model is evaluated by training on one biological replicate and testing on the other.</em></sub></p>
 
 ## Motivation
 
@@ -13,7 +13,7 @@ Brightfield microscopy is the opposite. It exists in essentially every cell-biol
 
 ## What the model does
 
-A lightweight U-Net (about 3.3M parameters) maps a single brightfield image to three fluorescence marker maps (GFAP, Olig2, NeuN). Each cell is supervised only on the marker channel matching its culture condition (own-channel supervision), which is the biologically informative signal for that cell.
+A lightweight U-Net (about 3.3M parameters) maps a single brightfield image to three grayscale fluorescence marker maps (GFAP, Olig2, NeuN). Each cell is supervised only on the marker channel matching its culture condition (own-channel supervision), which is the biologically informative signal for that cell.
 
 ### Preprocessing
 
@@ -45,8 +45,8 @@ Replicate-swap cross-validation across the two biological replicates: train on o
 
 Dataset: 120,924 single-cell crops across 3 lineages and 3 time points, from 2 biological replicates.
 
-<p align="center"><img src="figures/stage1_panels_final.png" width="46%" alt="Virtual staining results"></p>
-<p align="center"><sub><em>Brightfield input, predicted marker composite, and the real (ground-truth) composite. The predictions recover cell position and extent and are cleaner than the raw captures.</em></sub></p>
+<p align="center"><img src="figures/predicted_markers_grayscale.png" width="94%" alt="Predicted grayscale marker maps"></p>
+<p align="center"><sub><em>The reconstruction itself, on held-out cells: the brightfield input, the three predicted marker maps in grayscale, and the three real maps. The red outline marks each cell's own (supervised) channel; the predictions place each marker on the correct cell body and are visibly cleaner than the noisy real captures. Intensities are the robust-normalized maps, identical for predicted and real; colorization is only ever a fixed, display-only step and is not used to score the model.</em></sub></p>
 
 Reconstruction fidelity:
 
@@ -63,8 +63,8 @@ Beyond raw correlation, the reconstruction is checked against a ladder of null b
 - **Extent calibrated; intensity compressed (denoising).** Marker extent (the positive fraction) is recovered with regression slope 0.97, while per-pixel intensity is compressed (slope 0.68). That compression is a denoising: the predicted maps carry less background noise and less high-frequency energy than the raw captures.
 - **A cautionary control.** A commonly reported localization statistic (central-signal fraction) correlates at r = 0.98, but a stratum decomposition shows it is 84% predictable from cell size alone, with no model. Summary correlations for segmented cells need explicit null baselines.
 
-<p align="center"><img src="figures/staining_montage.png" width="80%" alt="Virtual staining montage"></p>
-<p align="center"><sub><em>Additional virtual-staining examples across lineages and time points.</em></sub></p>
+<p align="center"><img src="figures/recon_quality.png" width="94%" alt="Intensity calibration and denoising"></p>
+<p align="center"><sub><em>(a) Marker extent is calibrated (fit slope 0.97) while per-pixel intensity is compressed (slope 0.68, below the identity line). (b, c) The predicted maps have lower background noise and less high-frequency energy than the real captures, the signature of that compression.</em></sub></p>
 
 Per-lineage metric tables are in [results/reconstruction_metrics.md](results/reconstruction_metrics.md).
 
@@ -90,11 +90,16 @@ The stainer transfers well beyond the exact conditions it was trained on.
 <p align="center"><img src="figures/inducer_generalization.png" width="92%" alt="Generalization to independent inducers"></p>
 <p align="center"><sub><em>Per-inducer GFAP and NeuN within-cell Pearson on 86,632 cells from six inducers absent from training (frozen model, inference only). Dashed lines mark the in-distribution per-channel values. See <a href="results/inducer_generalization.md">results/inducer_generalization.md</a>.</em></sub></p>
 
-## Where the reconstruction is useful, and where it is weak
+## Where the reconstruction is useful
 
-Because brightfield is non-destructive, the predicted marker signal can **track a known marker in living cells over time** (the predicted per-lineage positivity follows the real developmental trajectory), and it can **pre-screen which cells merit an actual stain** (ranking by the brightfield-only predicted signal, staining the top 20% of cells recovers 54% of the true high-expressers, 2.7x the random rate).
+Because brightfield is non-destructive, the predicted marker signal can **track a known marker in living cells over time**, and it can **pre-screen which cells merit an actual stain**.
 
-The reconstruction is strong on spatial pattern and intensity of a given marker, and weak on **color**: the convention-independent angular error of the marker triplet is 13.6 degrees, close to the 18.0 degrees of a constant-color predictor, and the false-color composite map is partly degenerate. The composite is therefore an illustration, not colorimetric evidence, and calibrated color is left as future work. All results come from a single imaging platform; transfer to other microscopes and instruments is untested.
+<p align="center"><img src="figures/utility.png" width="88%" alt="Utility: tracking and triage"></p>
+<p align="center"><sub><em>(a) The predicted per-lineage marker positivity follows the real developmental trajectory over the time course. (b) Ranking held-out cells by the brightfield-only predicted signal: staining the top 20% of cells recovers 54% of the true high-expressers, 2.7x the random rate.</em></sub></p>
+
+## Limitations
+
+The reconstruction is strong on the spatial pattern and intensity of a given marker, and weak on **color** — the relative amplitude across channels. The convention-independent angular error of the marker triplet is 13.6 degrees, close to the 18.0 degrees of a constant-color predictor, and the false-color composite map is partly degenerate (a single color can come from different marker mixtures). The composite is therefore an illustration, not colorimetric evidence, and calibrated color is left as future work. All results also come from a single imaging platform; transfer to other microscopes and instruments is untested.
 
 ## Repository layout
 
@@ -103,7 +108,7 @@ src/           model, dataset, preprocessing, staining loss, training, marker vi
 scripts/       training entry point, preprocessing-figure generator, and the inducer-generalization eval
 tests/         smoke tests for data, model, staining loss, transforms, and the training loop
 checkpoints/   trained weights: the two cross-validation stainers and the loss/supervision ablations
-figures/       pipeline, preprocessing, architecture, virtual-staining, and generalization figures
+figures/       pipeline, preprocessing, architecture, grayscale reconstruction, quality, generalization, and utility figures
 results/       reconstruction metric tables and the inducer-generalization summary
 data_samples/  a few example cells (four channels each) for illustration
 ```
