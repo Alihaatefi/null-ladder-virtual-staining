@@ -3,7 +3,7 @@
 A deep-learning model that predicts lineage-specific fluorescence markers (GFAP, Olig2, NeuN) directly from label-free brightfield microscopy of neural stem cells.
 
 <p align="center"><img src="figures/pipeline.png" width="92%" alt="Pipeline overview"></p>
-<p align="center"><sub><em>A single brightfield image is preprocessed, mapped by a U-Net to three fluorescence marker maps, and merged into a false-color composite for display. Each cell is supervised only on the marker matching its culture condition, and the model is evaluated by training on one biological replicate and testing on the other.</em></sub></p>
+<p align="center"><sub><em>A single brightfield image is preprocessed and mapped by a U-Net to three fluorescence marker maps. Each cell is supervised only on the marker matching its culture condition, and the model is evaluated by training on one biological replicate and testing on the other.</em></sub></p>
 
 ## Motivation
 
@@ -46,35 +46,65 @@ Replicate-swap cross-validation across the two biological replicates: train on o
 Dataset: 120,924 single-cell crops across 3 lineages and 3 time points, from 2 biological replicates.
 
 <p align="center"><img src="figures/stage1_panels_final.png" width="46%" alt="Virtual staining results"></p>
-<p align="center"><sub><em>Brightfield input, predicted marker composite, and the real (ground-truth) composite. The predictions recover cell position, extent, and the balance between markers, and are cleaner than the raw captures.</em></sub></p>
+<p align="center"><sub><em>Brightfield input, predicted marker composite, and the real (ground-truth) composite. The predictions recover cell position and extent and are cleaner than the raw captures.</em></sub></p>
 
 Reconstruction fidelity:
 
 | Metric | Value |
 | --- | --- |
-| Own-marker Pearson correlation (overall) | 0.89 |
+| Own-marker Pearson correlation (overall) | 0.891 |
 | Per-channel Pearson, GFAP / Olig2 / NeuN | 0.885 / 0.873 / 0.856 |
 | Cell-specificity gain over a shuffled-pairing null | +0.47 |
+| Gain over the strongest shape-only baseline (blurred mask) | +0.20 |
 
-Two diagnostics beyond raw correlation:
+Beyond raw correlation, the reconstruction is checked against a ladder of null baselines and characterized honestly:
 
-- Marker specificity. Taking the dominant predicted marker against the dominant real one, agreement is 0.44 (Cohen's kappa 0.13 against a 0.41 majority baseline): the reconstruction carries real, if modest, marker-identity information rather than a shared template.
-- Color fidelity. The convention-independent angular error of the marker triplet is 13.6 degrees, against 18.0 degrees for a constant-color predictor and 22.1 degrees for a shuffled null. The composite is spatially accurate but only weakly colorimetric, because the false-color map is partly degenerate.
+- **Cell-specific, not a template.** The own-marker correlation exceeds a size- and stratum-matched shuffled-pairing null by +0.47, and a blurred-mask shape prior by +0.20. Brightfield used directly as a stain anti-correlates (-0.25). So the model reconstructs *this* cell rather than a shared shape.
+- **Extent calibrated; intensity compressed (denoising).** Marker extent (the positive fraction) is recovered with regression slope 0.97, while per-pixel intensity is compressed (slope 0.68). That compression is a denoising: the predicted maps carry less background noise and less high-frequency energy than the raw captures.
+- **A cautionary control.** A commonly reported localization statistic (central-signal fraction) correlates at r = 0.98, but a stratum decomposition shows it is 84% predictable from cell size alone, with no model. Summary correlations for segmented cells need explicit null baselines.
 
 <p align="center"><img src="figures/staining_montage.png" width="80%" alt="Virtual staining montage"></p>
 <p align="center"><sub><em>Additional virtual-staining examples across lineages and time points.</em></sub></p>
 
 Per-lineage metric tables are in [results/reconstruction_metrics.md](results/reconstruction_metrics.md).
 
+### Comparison with learned baselines
+
+Same U-Net backbone, identical replicate-swap protocol and metrics:
+
+| Method | Own-marker Pearson | GFAP / Olig2 / NeuN | MAE |
+| --- | --- | --- | --- |
+| Ours (own-channel) | 0.891 | 0.885 / 0.873 / 0.856 | 0.109 |
+| Regression (all-channel, L1) | 0.887 | 0.886 / 0.877 / 0.861 | 0.109 |
+| pix2pix (conditional GAN) | 0.876 | 0.879 / 0.867 / 0.846 | 0.115 |
+
+Own-channel supervision matches an all-channel regression on fidelity while supervising a single channel per cell, and both beat the adversarial pix2pix on every fidelity measure (adversarial realism is not the same as null-controlled fidelity).
+
+## Generalization
+
+The stainer transfers well beyond the exact conditions it was trained on.
+
+- **Across differentiation stage.** Retraining on the two earlier time points per lineage and testing on the held-out latest stage (43,373 unseen late cells) gives own-marker Pearson 0.897, against 0.909 for the model that did train on the late stage — a drop of only 0.012.
+- **Across independent inducers.** The frozen model was run (inference only, no retraining) on 86,632 cells differentiated by six independent chemical inducers (CNTF, LN, MT, NGF, NT-3, NT-4) that never appear in training. GFAP reconstruction is essentially unchanged from the in-distribution value (0.883 vs 0.885), and NeuN drops only modestly (0.805 vs 0.856). These conditions carry brightfield, GFAP and NeuN but not Olig2, so only GFAP and NeuN are scored.
+
+<p align="center"><img src="figures/inducer_generalization.png" width="92%" alt="Generalization to independent inducers"></p>
+<p align="center"><sub><em>Per-inducer GFAP and NeuN within-cell Pearson on 86,632 cells from six inducers absent from training (frozen model, inference only). Dashed lines mark the in-distribution per-channel values. See <a href="results/inducer_generalization.md">results/inducer_generalization.md</a>.</em></sub></p>
+
+## Where the reconstruction is useful, and where it is weak
+
+Because brightfield is non-destructive, the predicted marker signal can **track a known marker in living cells over time** (the predicted per-lineage positivity follows the real developmental trajectory), and it can **pre-screen which cells merit an actual stain** (ranking by the brightfield-only predicted signal, staining the top 20% of cells recovers 54% of the true high-expressers, 2.7x the random rate).
+
+The reconstruction is strong on spatial pattern and intensity of a given marker, and weak on **color**: the convention-independent angular error of the marker triplet is 13.6 degrees, close to the 18.0 degrees of a constant-color predictor, and the false-color composite map is partly degenerate. The composite is therefore an illustration, not colorimetric evidence, and calibrated color is left as future work. All results come from a single imaging platform; transfer to other microscopes and instruments is untested.
+
 ## Repository layout
 
 ```
 src/           model, dataset, preprocessing, staining loss, training, marker visualization
-scripts/       training entry point and the preprocessing-figure generator
+scripts/       training entry point, preprocessing-figure generator, and the inducer-generalization eval
 tests/         smoke tests for data, model, staining loss, transforms, and the training loop
 checkpoints/   trained weights: the two cross-validation stainers and the loss/supervision ablations
-figures/       pipeline, preprocessing, architecture, and virtual-staining figures
-results/       reconstruction metric tables
+figures/       pipeline, preprocessing, architecture, virtual-staining, and generalization figures
+results/       reconstruction metric tables and the inducer-generalization summary
 data_samples/  a few example cells (four channels each) for illustration
 ```
 
@@ -92,6 +122,7 @@ The full dataset is not redistributed here (see Data). With the images in place:
 ```bash
 python scripts/run_stage1_medium.py          # train the virtual stainer
 python scripts/make_preprocessing_figures.py # regenerate the before/after figures
+python scripts/eval_inducer.py               # inducer-generalization eval (inference only)
 ```
 
 ## Data
