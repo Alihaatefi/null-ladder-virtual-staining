@@ -1,5 +1,5 @@
-"""R2 addendum 2 -- mask provenance, label-free (deployment-relevant) baseline,
-and per-fold breakdown for every headline number in the merged R2 report.
+"""the null ladder addendum 2 -- mask provenance, label-free (deployment-relevant) baseline,
+and per-fold breakdown for every headline number in the merged the null ladder report.
 
 CPU only. No GPU pass, no model inference. Item 2 reads raw BF images fresh
 (not cached as per-cell scalars anywhere) to compute intensity statistics
@@ -22,7 +22,7 @@ numpy, not a GPU/model pass.
    CI -- is the honest uncertainty at n=2 biological replicates.
 
 Run from project root:
-    python scripts/paper_recon/r2_extra2.py
+    python scripts/null_ladder_provenance.py
 """
 from __future__ import annotations
 
@@ -45,8 +45,8 @@ from src.config import Config
 from src.dataset import build_cell_inventory, load_mask_cache
 
 from _common import PERCELDIR, TABDIR, SEED, bootstrap_ci, load_metrics_json, update_metrics_json
-from r2_nulls import _pearson
-from r2_extra_stratum import _design_matrix, _residualize, N_BOOT
+from null_ladder import _pearson
+from null_ladder_partial import _design_matrix, _residualize, N_BOOT
 
 BF_STAT_NAMES = ["mean", "std", "p5", "p25", "p50", "p75", "p95"]
 
@@ -227,7 +227,7 @@ def main() -> None:
     r2_df = pd.read_pickle(r2_path)
     existing_r2 = load_metrics_json().get("r2", {})
     assert "partial_correlation" in existing_r2 and "shape_controlled_delta_model_minus_mask_prior" in existing_r2, (
-        "run r2_nulls.py then r2_extra_stratum.py first"
+        "run null_ladder.py then null_ladder_partial.py first"
     )
 
     # --- 1. mask provenance ---
@@ -273,7 +273,7 @@ def main() -> None:
         per_class_delta[cls] = {**leaf, "fold0": f0, "fold1": f1}
         print(f"  class={cls}: value={leaf['value']:.4f}  fold0={f0:.4f}  fold1={f1:.4f}")
     delta_specific["per_class"] = per_class_delta
-    print(f"  overall (already had fold-level from the original R2 run): "
+    print(f"  overall (already had fold-level from the original the null ladder run): "
          f"value={delta_specific['overall']['value']:.4f}  "
          f"fold0={delta_specific['overall']['fold0']:.4f}  fold1={delta_specific['overall']['fold1']:.4f}")
 

@@ -24,7 +24,7 @@ outputs/paper_recon/.
 
 Output -> outputs/ladder_stats/ladder_statistics.{csv,md}
 
-Run from repo root:  python scripts/paper_recon/r16_ladder_statistics.py
+Run from repo root:  python scripts/ladder_statistics.py
 """
 from __future__ import annotations
 import os

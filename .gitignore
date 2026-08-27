@@ -18,5 +18,13 @@ Thumbs.db
 
 # Local caches and large intermediates (not part of the deliverable)
 cache/
-outputs/
 *.log
+
+# outputs/ is a working directory: the analyses write their summaries there.
+# The per-cell prediction tables ARE tracked, because every ladder rung, the
+# clustered bootstrap and the triage curve are recomputed from them, and the
+# paper's numbers cannot be checked without them.
+outputs/*
+!outputs/paper_recon/
+outputs/paper_recon/*
+!outputs/paper_recon/percell/

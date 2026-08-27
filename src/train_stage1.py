@@ -596,7 +596,7 @@ def train_stage1(
                 pred = model(bf)["staining"]                         # [B, 3, H, W]
 
                 # Own-lineage masking: each sample is supervised on its dish-label channel.
-                # supervise_all_channels=True (R7 allch ablation) instead supervises all
+                # supervise_all_channels=True (the ablations allch ablation) instead supervises all
                 # three marker channels for every cell; default False keeps own-channel only.
                 B_tr   = pred.shape[0]
                 if supervise_all_channels:

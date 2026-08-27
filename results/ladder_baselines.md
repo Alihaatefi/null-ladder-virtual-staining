@@ -1,6 +1,6 @@
 # The null ladder applied to the learned baselines
 
-Same rungs as the main ladder, imported from `r2_nulls.py`. Pooled over both
+Same rungs as the main ladder, imported from `null_ladder.py`. Pooled over both
 folds, weighted by cell count.
 
 | method | own rho | shuffled | Delta_spec | shape prior | Delta_shape |

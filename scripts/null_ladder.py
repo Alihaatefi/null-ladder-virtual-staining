@@ -1,8 +1,8 @@
-"""R2 -- the baseline / null ladder (the most important honesty gate).
+"""The baseline / null ladder (the most important honesty gate).
 
 Inference only. For each fold's frozen Stage-1 checkpoint, on the same S_test
-cells as R1, scores five null predictors plus the decisive shuffled-pairing
-control against the model's own predictions (reused from R1's per-cell cache
+cells as the fidelity analysis, scores five null predictors plus the decisive shuffled-pairing
+control against the model's own predictions (reused from the fidelity analysis' per-cell cache
 where possible). Reports Delta_specific = mean(pearson_own_matched) -
 mean(pearson_own_shuffled): if <= 0.02, the paper's claim must narrow to
 per-cell intensity/positivity prediction rather than morphological
@@ -10,11 +10,11 @@ reconstruction -- this script reports whatever number comes out, it does not
 retune anything to make the gap look bigger.
 
 Requires outputs/paper_recon/percell/r1_f{0,1}.pkl.gz to exist (run
-r1_fidelity.py first) for the matched (model) pearson_own values and cell
+reconstruction_fidelity.py first) for the matched (model) pearson_own values and cell
 metadata (class, time_label, sample, mask_area, mask_ok).
 
 Run from project root:
-    python scripts/paper_recon/r2_nulls.py [--force] [--max-cells N]
+    python scripts/null_ladder.py [--force] [--max-cells N]
 """
 from __future__ import annotations
 
@@ -355,7 +355,7 @@ def main() -> None:
 
     r1_paths = {f: PERCELDIR / f"r1_f{f}.pkl.gz" for f in (0, 1)}
     for f in (0, 1):
-        assert r1_paths[f].exists(), f"R1 must run first: missing {r1_paths[f]}"
+        assert r1_paths[f].exists(), f"the fidelity analysis must run first: missing {r1_paths[f]}"
 
     stain_fn = StainingLoss().to(device)
 
@@ -404,7 +404,7 @@ def main() -> None:
         shuffled_main = shuffled_pearson_perms[0]
         shuffled_extra = np.stack(shuffled_pearson_perms[1:])  # [5, N]
 
-        # positivity / central-fraction shuffled null: pred_own (from R1) vs shuffled
+        # positivity / central-fraction shuffled null: pred_own (from the fidelity analysis) vs shuffled
         # partner's real_own -- partner drawn from the SAME (class,time_label) stratum
         # (perms[0], built above), so this is a WITHIN-stratum shuffle by construction.
         r1_df = pd.read_pickle(r1_paths[fold])
@@ -476,7 +476,7 @@ def main() -> None:
     print("  matched   = _masked_pearson_stack(pred_own,       real_own,          mask_arr)  -> pearson(pred_i, real_i) within mask_i")
     print("  shuffled  = _masked_pearson_stack(pred_own,       real_own[partner], mask_arr)  -> pearson(pred_i, real_j) within mask_i")
     print("  The third argument to _masked_pearson_stack is mask_arr in BOTH calls (unpermuted, indexed by i, never mask_arr[partner_idx]).")
-    print("  Confirmed by source inspection (r2_nulls.py lines ~306 and ~335): shuffled branch uses mask_i, not mask_j.")
+    print("  Confirmed by source inspection (null_ladder.py lines ~306 and ~335): shuffled branch uses mask_i, not mask_j.")
 
     strata_all = (all_df["class"].astype(str) + "_" + all_df["time_label"].astype(str)).values
     pos_report = four_number_report(

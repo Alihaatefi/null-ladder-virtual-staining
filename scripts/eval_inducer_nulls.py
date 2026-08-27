@@ -13,10 +13,10 @@ inducer cells with the SAME two nulls the paper's ladder uses:
 
   model        the frozen stainer's prediction vs the real marker
   mask-prior   Gaussian blur (sigma=2) of the brightfield-derived Otsu mask,
-               scored against the real marker  (r2_nulls.py:388)
+               scored against the real marker  (null_ladder.py:388)
   shuffled     the model's prediction for cell i scored against a DIFFERENT
                cell's real marker, the partner drawn from the same stratum with
-               mask area within +-10%, seed 42  (r2_nulls.py:167, :398-402)
+               mask area within +-10%, seed 42  (null_ladder.py:167, :398-402)
 
 Two deliberate departures from the in-distribution ladder, both forced by the data:
   - The stratum is (inducer, time_label) rather than (lineage, time_label). These
@@ -48,10 +48,10 @@ from src.transforms import ValTransform
 from src.model import StemCellNet
 
 from eval_inducer import build_inducer_inventory, _pearson
-from r2_nulls import build_shuffled_pairs
+from null_ladder import build_shuffled_pairs
 
 OUTDIR = "outputs/inducer"
-SIGMA = 2.0          # matches r2_nulls.py:388
+SIGMA = 2.0          # matches null_ladder.py:388
 CHANNELS = {"gfap": 0, "neun": 2}     # Olig2 (index 1) is not acquired for these cells
 
 # In-distribution reference values, for the comparison the reader will make anyway.
@@ -154,7 +154,7 @@ def main():
 
     lines = ["# Null ladder on the independent-inducer cells", "",
              "Frozen stage1_f{0,1} checkpoints, inference only. Nulls defined exactly as in",
-             "`scripts/paper_recon/r2_nulls.py`; stratum is (inducer, time_label) and scoring",
+             "`scripts/null_ladder.py`; stratum is (inducer, time_label) and scoring",
              "is per channel, because these cultures have no own-marker channel and Olig2 is",
              "not acquired for them.", "",
              "Delta_spec = model - shuffled. Delta_shape = model - mask-prior.", ""]

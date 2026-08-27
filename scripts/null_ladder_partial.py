@@ -1,4 +1,4 @@
-"""R2 addendum -- partial correlation, size-free null, shape-controlled delta,
+"""the null ladder addendum -- partial correlation, size-free null, shape-controlled delta,
 sign-flipped BF-identity.
 
 CPU only. No GPU pass, no new inference. Reuses only cached per-cell scalars
@@ -7,8 +7,8 @@ already on disk:
     outputs/paper_recon/percell/r2_nulls.pkl.gz    (pearson_own_matched, pearson_mask_prior,
                                                      pearson_bf_identity, class, fold)
 
-Merges results into metrics.json['r2'] (does not overwrite the existing R2
-sub-keys written by r2_nulls.py).
+Merges results into metrics.json['r2'] (does not overwrite the existing the null ladder
+sub-keys written by null_ladder.py).
 
 1. Partial correlation: residualize pred and real on [9 strata dummies +
    mask_area degree-3 polynomial], correlate residuals. Bootstrap CI via
@@ -24,7 +24,7 @@ sub-keys written by r2_nulls.py).
    already-cached per-cell values, not a recomputation.
 
 Run from project root:
-    python scripts/paper_recon/r2_extra_stratum.py
+    python scripts/null_ladder_partial.py
 """
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ sys.path.insert(0, ".")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from _common import PERCELDIR, TABDIR, SEED, bootstrap_ci, load_metrics_json, update_metrics_json
-from r2_nulls import _pearson, _stratum_weighted_r
+from null_ladder import _pearson, _stratum_weighted_r
 
 N_BOOT = 300
 
@@ -166,7 +166,7 @@ def report_three_way(name: str, size_free: dict, existing_stratum_report: dict) 
     a = size_free["a_naive_pooled_matched"]
     c = size_free["c_within_stratum_matched"]
     e = size_free["e_within_stratum_group_only_shuffled"]
-    d = existing_stratum_report["d_within_stratum_shuffled"]   # from the original R2 run (size-matched shuffle)
+    d = existing_stratum_report["d_within_stratum_shuffled"]   # from the original the null ladder run (size-matched shuffle)
 
     group_component = a - c
     size_component = d - e
@@ -243,7 +243,7 @@ def main() -> None:
     r1_paths = {f: PERCELDIR / f"r1_f{f}.pkl.gz" for f in (0, 1)}
     r2_path = PERCELDIR / "r2_nulls.pkl.gz"
     for p in list(r1_paths.values()) + [r2_path]:
-        assert p.exists(), f"missing cached file: {p}  (run r1_fidelity.py and r2_nulls.py first)"
+        assert p.exists(), f"missing cached file: {p}  (run reconstruction_fidelity.py and null_ladder.py first)"
 
     r1_df = pd.concat([pd.read_pickle(r1_paths[f]) for f in (0, 1)], ignore_index=True)
     r2_df = pd.read_pickle(r2_path)
@@ -252,7 +252,7 @@ def main() -> None:
     pos_stratum_report = existing_r2.get("positivity_null_stratum_report")
     cf_stratum_report = existing_r2.get("central_fraction_null_stratum_report")
     assert pos_stratum_report and cf_stratum_report, (
-        "metrics.json['r2'] missing positivity/central_fraction stratum reports -- run r2_nulls.py first"
+        "metrics.json['r2'] missing positivity/central_fraction stratum reports -- run null_ladder.py first"
     )
 
     print("=" * 70)

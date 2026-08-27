@@ -31,7 +31,7 @@ outputs/paper_recon/ or checkpoints/.
 
 Output -> outputs/ceiling/noise_ceiling.{csv,md}
 
-Run from repo root:  python scripts/paper_recon/r12_noise_ceiling.py
+Run from repo root:  python scripts/noise_ceiling.py
 """
 from __future__ import annotations
 import os

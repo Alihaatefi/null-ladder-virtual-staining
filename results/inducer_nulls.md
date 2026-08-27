@@ -1,7 +1,7 @@
 # Null ladder on the independent-inducer cells
 
 Frozen stage1_f{0,1} checkpoints, inference only. Nulls defined exactly as in
-`scripts/r2_nulls.py`; stratum is (inducer, time_label) and scoring
+`scripts/null_ladder.py`; stratum is (inducer, time_label) and scoring
 is per channel, because these cultures have no own-marker channel and Olig2 is
 not acquired for them.
 

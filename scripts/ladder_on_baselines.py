@@ -32,7 +32,7 @@ outputs/paper_recon/ or checkpoints/.
 
 Output -> outputs/baseline/ladder_baselines.{csv,md}
 
-Run from repo root:  python scripts/paper_recon/r15_ladder_baselines.py
+Run from repo root:  python scripts/ladder_on_baselines.py
 """
 from __future__ import annotations
 import os
@@ -50,7 +50,7 @@ from src.config import Config
 from src.dataset import StemCellDataset, build_cell_inventory, load_mask_cache, make_split
 from src.transforms import ValTransform
 from src.model import StemCellNet
-from r2_nulls import build_shuffled_pairs, _masked_pearson_stack, SEED
+from null_ladder import build_shuffled_pairs, _masked_pearson_stack, SEED
 
 OUTDIR = "outputs/baseline"
 SIGMA = 2.0
@@ -154,7 +154,7 @@ def main():
         include_groups=False).reindex([m[0] for m in MODELS])
 
     lines = ["# The null ladder applied to the learned baselines", "",
-             "Same rungs as the main ladder, imported from `r2_nulls.py`. Pooled over both",
+             "Same rungs as the main ladder, imported from `null_ladder.py`. Pooled over both",
              "folds, weighted by cell count.", "",
              "| method | own rho | shuffled | Delta_spec | shape prior | Delta_shape |",
              "|---|---|---|---|---|---|"]

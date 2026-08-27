@@ -1,6 +1,6 @@
-"""Shared conventions for the R0-R9 reconstruction-paper asset pipeline.
+"""Shared conventions for the reconstruction-paper asset pipeline.
 
-Per PAPER_RECON_ASSETS_PROMPT.md "Conventions for every phase":
+Conventions applied by every analysis in this directory:
   - output root outputs/paper_recon/{figs,tables,percell,logs}
   - every figure written as .png (300dpi) + .pdf + .svg
   - IEEE column geometry, 8pt base font

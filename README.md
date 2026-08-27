@@ -193,19 +193,23 @@ moves when the width changes.
 
 ```
 src/           model, dataset, preprocessing, staining loss, training, marker visualization
-scripts/       training entry point, figure generators, and the ladder analyses
-               r2_nulls.py            reference implementation of every rung
-               r11_triage_null.py     triage enrichment against its brightfield-only null
-               r12_noise_ceiling.py   noise ceiling from replicate structure
-               r14_sigma_sensitivity.py   shape-prior blur sweep
-               r15_ladder_baselines.py    ladder applied to the learned baselines
-               r16_ladder_statistics.py   clustered bootstrap, Fisher z, paired test
+scripts/       training entry point, figure generators, and every analysis in the paper
+               reconstruction_fidelity.py         headline fidelity; produces the per-cell tables
+               null_ladder.py            reference implementation of every rung
+               leakage_ladder.py .. colour_nulls_and_supervision.py   the remaining paper analyses
+               triage_null.py     triage enrichment against its brightfield-only null
+               noise_ceiling.py   noise ceiling from replicate structure
+               shape_prior_sigma_sensitivity.py   shape-prior blur sweep
+               ladder_on_baselines.py    ladder applied to the learned baselines
+               ladder_statistics.py   clustered bootstrap, Fisher z, paired test
                eval_inducer_nulls.py      ladder on the unseen-inducer cells
                eval_selection_sensitivity.py  checkpoint-selection control
 tests/         smoke tests for data, model, staining loss, transforms, and the training loop
 checkpoints/   trained weights: the two cross-validation stainers and the loss/supervision ablations
 figures/       pipeline, preprocessing, architecture, grayscale reconstruction, quality, generalization, and utility figures
 results/       metrics.json (the source of record) and one markdown summary per analysis
+outputs/paper_recon/percell/   the per-cell prediction tables every ladder rung,
+               the clustered bootstrap and the triage curve are computed from (46 MB)
 survey/        the null-baseline reporting survey: protocol, search record, per-paper verdicts
 data_samples/  a few example cells (four channels each) for illustration
 ```
@@ -228,6 +232,11 @@ data_samples/  a few example cells (four channels each) for illustration
 
 `results/metrics.json` is the source of record: every headline number traces to it or
 to one of the markdown files above.
+
+Its top-level keys are the phase labels the analyses were written under, kept as they
+are so the file stays byte-identical to the one the paper was written from:
+`r1` fidelity, `r2` the null ladder, `r3` leakage, `r4`/`r4b`/`r4c` marker specificity,
+`r5` positivity, `r6` denoising, `r7`/`r7b` ablations, `r10`/`r10b` colour.
 
 ## Setup
 
@@ -278,26 +287,40 @@ python scripts/make_preprocessing_figures.py # regenerate the before/after figur
 python scripts/eval_inducer.py               # inducer-generalization eval (inference only)
 ```
 
-The ladder analyses are inference-only and never retrain. Those marked (frozen) need
-only the per-cell tables, not the images:
+The ladder analyses are inference-only and never retrain.
+
+**One runs on a bare clone.** No images, no GPU, no model -- it reads only the shipped
+per-cell table:
 
 ```bash
-python scripts/r16_ladder_statistics.py      # clustered bootstrap, Fisher z, paired   (frozen)
-python scripts/r11_triage_null.py            # triage enrichment and its null          (frozen)
-python scripts/r12_noise_ceiling.py          # noise ceiling
-python scripts/r14_sigma_sensitivity.py      # shape-prior sigma sweep
+python scripts/ladder_statistics.py   # clustered bootstrap, Fisher z, paired test
+diff outputs/ladder_stats/ladder_statistics.md results/ladder_statistics.md
+```
+
+That diff is empty: the run reproduces the frozen file the paper's interval
+`rho = 0.891 [0.877, 0.903]` is quoted from. It is the cheapest way to confirm the
+repository is the one behind the numbers.
+
+**The rest need the images** (see Data), because they either build the null predictors
+from the brightfield mask or run the model:
+
+```bash
+python scripts/reconstruction_fidelity.py                # headline fidelity; produces r1_f{0,1}
+python scripts/null_ladder.py                   # the ladder itself; needs r1_f{0,1}
+python scripts/triage_null.py            # triage enrichment and its null
+python scripts/noise_ceiling.py          # noise ceiling
+python scripts/shape_prior_sigma_sensitivity.py      # shape-prior sigma sweep
 python scripts/eval_inducer_nulls.py         # ladder on the unseen-inducer cells
-python scripts/r15_ladder_baselines.py       # ladder on the learned baselines
+python scripts/ladder_on_baselines.py       # ladder on the learned baselines
 python scripts/eval_selection_sensitivity.py # checkpoint-selection control
 ```
 
-These scripts read from and write to `outputs/`, which is not tracked here (see
-*What is here, and what is archived*): unpack the archive so that
-`outputs/paper_recon/percell/*.pkl.gz` exists, and each script writes its own summary
-under `outputs/<name>/`. The copies in `results/` are those summaries, frozen at the
-values the paper reports, so a rerun can be diffed against them.
+Each writes its summary under `outputs/<name>/`. The copies in `results/` are those
+summaries frozen at the values the paper reports, so any rerun can be diffed against
+them. `ladder_on_baselines.py` and `eval_selection_sensitivity.py` additionally need
+the baseline checkpoints from the archival deposit.
 
-`scripts/r2_nulls.py` is the reference implementation of every rung; the other analyses
+`scripts/null_ladder.py` is the reference implementation of every rung; the other analyses
 import their nulls from it rather than redefining them.
 
 ## Using the ladder on your own data
@@ -333,25 +356,32 @@ of its exact size.
 
 ## Data
 
-The images come from the neural-stem-cell differentiation dataset of Zhu et al., "Deep learning-based predictive identification of neural stem cell differentiation," *Nature Communications* 12:2614 (2021), doi:10.1038/s41467-021-22758-0. A small number of sample crops are included under `data_samples/` for illustration only; the full dataset should be obtained from the original source. Channel key: Ch1 brightfield, Ch2 GFAP, Ch3 Olig2, Ch11 NeuN. The dataset is CC BY 4.0
-on figshare, [doi:10.6084/m9.figshare.13070666](https://doi.org/10.6084/m9.figshare.13070666);
-it is linked rather than re-hosted so that attribution stays with its authors.
+The images come from the neural-stem-cell differentiation dataset of Zhu et al., "Deep learning-based predictive identification of neural stem cell differentiation," *Nature Communications* 12:2614 (2021), doi:10.1038/s41467-021-22758-0. A small number of sample crops are included under `data_samples/` for illustration only; the full dataset should be obtained from the original source. Channel key: Ch1 brightfield, Ch2 GFAP, Ch3 Olig2, Ch11 NeuN. The deposit is public on
+figshare, [doi:10.6084/m9.figshare.13070666](https://doi.org/10.6084/m9.figshare.13070666),
+under an open licence that permits reuse with attribution (figshare records the deposit
+as Apache 2.0; note this is the licence on the *data deposit*, which is not the CC BY 4.0
+licence on the Zhu et al. *article*). It is linked rather than re-hosted, apart from the
+24 sample crops in `data_samples/`, so that attribution stays with its authors.
 
 ### What is here, and what is archived
 
-The two Stage-1 checkpoints -- the model the paper is about -- are in `checkpoints/`,
-so the evaluation can be rerun without repeating training. Two classes of artefact are
-too large for a code repository and live in the archival release instead: the per-cell
-tables (`outputs/paper_recon/percell/*.pkl.gz`, about 40 MB) that the ladder rungs and
-the clustered bootstrap are computed from, and the baseline, multiseed, crosstime and
-ablation checkpoints (about 1.8 GB) behind the comparison tables.
+Everything needed to check the paper's ladder numbers is here. That means the two
+Stage-1 checkpoints that constitute the model, the six ablation checkpoints behind the
+loss, input and supervision comparisons, and -- the part that matters for reproduction
+-- the per-cell prediction tables in `outputs/paper_recon/percell/` (46 MB), from which
+every ladder rung, the clustered bootstrap and the triage curve are computed.
 
-**Archive:** `[ARCHIVAL DOI -- added on release]`
+One class of artefact is deferred for size: the training checkpoints behind the learned
+baselines, the multi-seed repeats and the cross-time transfers, about 1.4 GB. Those go
+to a public archival deposit with a persistent identifier, made at publication.
+
+**Archive:** minted at publication; this README is updated with the DOI at that point.
 
 ## License
 
 Code is released under the MIT License (see [LICENSE](LICENSE)). The dataset remains
-under its own CC BY 4.0 terms and is not redistributed here.
+under its own licence terms and is not redistributed here beyond the illustrative
+sample in `data_samples/`.
 
 ## Citation
 

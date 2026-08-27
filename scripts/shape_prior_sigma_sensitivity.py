@@ -6,7 +6,7 @@ inducer. Its blur sigma is a free parameter, so a referee is right to ask whethe
 different sigma would flip that verdict. This measures it.
 
 We recompute the mask-prior rung over a range of sigma on the in-distribution test
-cells, using the same construction as r2_nulls.py (Gaussian blur of the binary
+cells, using the same construction as null_ladder.py (Gaussian blur of the binary
 brightfield Otsu mask, scored within that mask against the real own-marker map).
 
 No model inference: the mask prior does not involve the network at all, so this
@@ -14,7 +14,7 @@ needs only the cached masks and the real marker planes.
 
 Output -> outputs/ceiling/sigma_sensitivity.{csv,md}
 
-Run from repo root:  python scripts/paper_recon/r14_sigma_sensitivity.py
+Run from repo root:  python scripts/shape_prior_sigma_sensitivity.py
 """
 from __future__ import annotations
 import os
@@ -82,7 +82,7 @@ def main():
     lines = ["# Shape-prior sensitivity to the blur sigma", "",
              f"n = {len(df):,} in-distribution test cells, both folds. The rung is the",
              "Gaussian-blurred binary brightfield mask scored within that mask against the",
-             "real own-marker map, exactly as in `r2_nulls.py`. No model inference.", "",
+             "real own-marker map, exactly as in `null_ladder.py`. No model inference.", "",
              "| sigma (px) | shape-prior rho | model - prior |", "|---|---|---|"]
     for s in SIGMAS:
         mark = "  **(reported)**" if abs(s - 2.0) < 1e-9 else ""

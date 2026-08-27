@@ -34,7 +34,7 @@ overwrite anything under outputs/paper_recon/.
 
 Output -> outputs/triage/triage_null.{csv,md}, outputs/triage/bf_features.pkl.gz (cache)
 
-Run from repo root:  python scripts/paper_recon/r11_triage_null.py
+Run from repo root:  python scripts/triage_null.py
 """
 from __future__ import annotations
 import os
@@ -50,7 +50,7 @@ from sklearn.linear_model import LinearRegression
 
 from src.config import Config
 from src.dataset import build_cell_inventory, load_mask_cache
-from r2_extra2 import BF_STAT_NAMES, _bf_only_design_matrix
+from null_ladder_provenance import BF_STAT_NAMES, _bf_only_design_matrix
 
 PERCELL = "outputs/paper_recon/percell"
 OUTDIR = "outputs/triage"

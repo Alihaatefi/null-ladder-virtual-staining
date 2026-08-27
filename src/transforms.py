@@ -145,7 +145,7 @@ class TrainTransform:
         self._lo  = lo
         self._hi  = hi
         self._rng = random.Random(seed)
-        # raw_bf=True skips the per-image BF z-score (R7 anti-confound ablation).
+        # raw_bf=True skips the per-image BF z-score (the ablations anti-confound ablation).
         # Default False preserves the exact production behaviour.
         self._raw_bf = raw_bf
 
@@ -227,7 +227,7 @@ class ValTransform:
         self._pad = pad_size
         self._lo  = lo
         self._hi  = hi
-        # raw_bf=True skips the per-image BF z-score (R7 anti-confound ablation).
+        # raw_bf=True skips the per-image BF z-score (the ablations anti-confound ablation).
         # Default False preserves the exact production behaviour.
         self._raw_bf = raw_bf
 

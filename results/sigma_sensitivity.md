@@ -2,7 +2,7 @@
 
 n = 120,924 in-distribution test cells, both folds. The rung is the
 Gaussian-blurred binary brightfield mask scored within that mask against the
-real own-marker map, exactly as in `r2_nulls.py`. No model inference.
+real own-marker map, exactly as in `null_ladder.py`. No model inference.
 
 | sigma (px) | shape-prior rho | model - prior |
 |---|---|---|
