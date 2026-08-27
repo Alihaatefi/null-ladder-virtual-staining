@@ -51,7 +51,7 @@ class Config:
 
     Usage:
         cfg = Config.default()                          # standard defaults
-        cfg = dataclasses.replace(cfg, LR_STAGE1=5e-4) # per-experiment override
+        cfg = dataclasses.replace(cfg, LR=5e-4) # per-experiment override
         cfg.save_yaml("outputs/run_01/config.yaml")     # log every run
         cfg = Config.from_yaml("outputs/run_01/config.yaml")  # reload
     """
@@ -112,13 +112,13 @@ class Config:
     BASE_CH: int = 32  # base channel width; encoder doubles at each stage
 
     # --- Training (self-supervised virtual staining, all cells) ---
-    LR_STAGE1: float = 1e-3
-    EPOCHS_STAGE1: int = 50
-    PATIENCE_STAGE1: int = 10  # early-stopping patience in epochs
+    LR: float = 1e-3
+    EPOCHS: int = 50
+    PATIENCE: int = 10  # early-stopping patience in epochs
 
     # --- Replicate-swap cross-validation ---
     FOLD: int = 0              # 0 = train sample1/test sample2; 1 = train sample2/test sample1
-    STAGE1_CKPT_NAME: str = "stage1_best"  # checkpoint stem
+    CKPT_STEM: str = "model"  # checkpoint stem
     VAL_INNER_FRAC: float = 0.15  # fraction of S_train held out as val_inner for early stopping
     INNER_SPLIT_SEED: int = 42    # seed for stratified val_inner split (class × time_label)
 
@@ -998,7 +998,7 @@ def make_inner_val_split(
         Disjointness is asserted on positional indices before reset.
 
     Note: train_df must contain 'class_idx' and 'time_label' columns, which are
-    present after build_labels() has been joined (as done in train_stage1/2).
+    present after build_labels() has been joined (as done during training).
     """
     from sklearn.model_selection import StratifiedShuffleSplit
     strat_key = (
@@ -1104,7 +1104,7 @@ class StemCellDataset(Dataset):
 
 
 # ------------------------------------------------------------------------
-# from train_stage1.py
+# training loop
 # ------------------------------------------------------------------------
 matplotlib.use("Agg")   # non-interactive backend; safe on headless servers
 
@@ -1426,10 +1426,10 @@ def _save_panels(
             axes[b, j].axis("off")
 
     plt.tight_layout()
-    out_path = cfg.outputs_dir / f"stage1_panels_{tag}.png"
+    out_path = cfg.outputs_dir / f"training_panels_{tag}.png"
     plt.savefig(out_path, dpi=150, bbox_inches="tight")
     plt.close(fig)
-    print(f"[stage1] panels saved -> {out_path}")
+    print(f"[train] panels saved -> {out_path}")
 
 
 # ---------------------------------------------------------------------------
@@ -1467,7 +1467,7 @@ def _fmt_row(
 # ---------------------------------------------------------------------------
 
 def _plot_training_curves(log_path: "Path", out_path: "Path") -> None:
-    """Read stage1_log.csv and save a 3-panel training-curve figure."""
+    """Read training_log.csv and save a 3-panel training-curve figure."""
     from pathlib import Path as _Path
     df  = pd.read_csv(_Path(log_path))
     val = df[df["phase"] == "val"].copy()
@@ -1509,14 +1509,14 @@ def _plot_training_curves(log_path: "Path", out_path: "Path") -> None:
     plt.tight_layout()
     plt.savefig(_Path(out_path), dpi=150, bbox_inches="tight")
     plt.close(fig)
-    print(f"[stage1] curves saved -> {out_path}")
+    print(f"[train] curves saved -> {out_path}")
 
 
 # ---------------------------------------------------------------------------
 # Main entry point
 # ---------------------------------------------------------------------------
 
-def train_stage1(
+def train(
     cfg: Config,
     max_cells: int = 0,
     supervise_all_channels: bool = False,
@@ -1532,12 +1532,12 @@ def train_stage1(
     gradients and remain at their random initialisation.
 
     Checkpoints:
-        cfg.checkpoints_dir / 'stage1_best.pt'   — best val staining loss
-        cfg.checkpoints_dir / 'stage1_last.pt'   — final epoch
+        cfg.checkpoints_dir / 'model.pt'   — best val staining loss
+        cfg.checkpoints_dir / 'model_last.pt'   — final epoch
     Logs (CSV):
-        cfg.outputs_dir / 'stage1_log.csv'
+        cfg.outputs_dir / 'training_log.csv'
     Panels:
-        cfg.outputs_dir / 'stage1_panels_final.png'
+        cfg.outputs_dir / 'training_panels_final.png'
 
     Args:
         cfg:       Config instance.
@@ -1550,7 +1550,7 @@ def train_stage1(
     cfg.outputs_dir.mkdir(parents=True, exist_ok=True)
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    print(f"[stage1] device={device}  max_cells={max_cells or 'all'}")
+    print(f"[train] device={device}  max_cells={max_cells or 'all'}")
 
     # ── Data ──────────────────────────────────────────────────────────────────
     cells    = build_cell_inventory(cfg)
@@ -1579,7 +1579,7 @@ def train_stage1(
             .reset_index(drop=True)
         )
 
-    print(f"[stage1] train={len(train_df):,}  val={len(val_df):,}")
+    print(f"[train] train={len(train_df):,}  val={len(val_df):,}")
 
     # Precompute GT dominant marker from labels_cache (raw-pixel P4, validated).
     # Passed to _compute_val_metrics each epoch so spec_agree uses the corrected GT
@@ -1595,7 +1595,7 @@ def train_stage1(
         gt_specs_all = labels_df.loc[val_keys,
                            ["spec_gfap", "spec_olig2", "spec_neun"]].values
         gt_dom_all   = gt_specs_all.argmax(axis=1).astype(np.int64)  # [N_val]
-        print(f"[stage1] gt_dom precomputed from labels_cache for {len(val_keys):,} val cells")
+        print(f"[train] gt_dom precomputed from labels_cache for {len(val_keys):,} val cells")
 
     train_ds = StemCellDataset(train_df, cfg=cfg,
                                transform=TrainTransform(cfg, raw_bf=raw_bf_input),
@@ -1629,15 +1629,15 @@ def train_stage1(
 
     params = (list(model.encoder.parameters()) +
               list(model.decoder.parameters()))
-    opt    = torch.optim.Adam(params, lr=cfg.LR_STAGE1)
+    opt    = torch.optim.Adam(params, lr=cfg.LR)
     sched  = torch.optim.lr_scheduler.ReduceLROnPlateau(
         opt, mode="min",
-        patience=max(1, cfg.PATIENCE_STAGE1 // 2),
+        patience=max(1, cfg.PATIENCE // 2),
         factor=0.5,
     )
 
     # ── CSV log ───────────────────────────────────────────────────────────────
-    log_path   = cfg.outputs_dir / "stage1_log.csv"
+    log_path   = cfg.outputs_dir / "training_log.csv"
     csv_fields = [
         "epoch", "phase", "loss",
         "pearson_gfap", "pearson_olig2", "pearson_neun",
@@ -1658,18 +1658,18 @@ def train_stage1(
         writer.writeheader()
 
         # ── Brightness baseline ───────────────────────────────────────────────
-        print("[stage1] computing brightness baseline ...")
+        print("[train] computing brightness baseline ...")
         baseline = _brightness_baseline(val_loader, stain_fn, device)
         writer.writerow(_fmt_row(0, "baseline", baseline["val_loss"],
-                                 baseline, lr=f"{cfg.LR_STAGE1:.2e}"))
+                                 baseline, lr=f"{cfg.LR:.2e}"))
         log_fh.flush()
-        print(f"[stage1] baseline  loss={baseline['val_loss']:.4f}  "
+        print(f"[train] baseline  loss={baseline['val_loss']:.4f}  "
               f"P_gfap={baseline['pearson_gfap']:.3f}  "
               f"P_olig2={baseline['pearson_olig2']:.3f}  "
               f"P_neun={baseline['pearson_neun']:.3f}")
 
         # ── Training loop ─────────────────────────────────────────────────────
-        for epoch in range(1, cfg.EPOCHS_STAGE1 + 1):
+        for epoch in range(1, cfg.EPOCHS + 1):
             t0 = time.time()
 
             model.train()
@@ -1713,7 +1713,7 @@ def train_stage1(
             elapsed    = time.time() - t0
 
             print(
-                f"[stage1] epoch {epoch:03d}/{cfg.EPOCHS_STAGE1}  "
+                f"[train] epoch {epoch:03d}/{cfg.EPOCHS}  "
                 f"train={train_loss:.4f}  val={val_m['val_loss']:.4f}  "
                 f"ownP(a={val_m['own_pearson_a']:.3f} "
                 f"n={val_m['own_pearson_n']:.3f} "
@@ -1739,16 +1739,16 @@ def train_stage1(
                     "model_state_dict":     model.state_dict(),
                     "optimizer_state_dict": opt.state_dict(),
                     "val_loss":             best_val,
-                }, cfg.checkpoints_dir / f"{cfg.STAGE1_CKPT_NAME}.pt")
+                }, cfg.checkpoints_dir / f"{cfg.CKPT_STEM}.pt")
             else:
                 patience_c += 1
-                if patience_c >= cfg.PATIENCE_STAGE1:
-                    print(f"[stage1] early stopping at epoch {epoch} "
-                          f"(no improvement for {cfg.PATIENCE_STAGE1} epochs)")
+                if patience_c >= cfg.PATIENCE:
+                    print(f"[train] early stopping at epoch {epoch} "
+                          f"(no improvement for {cfg.PATIENCE} epochs)")
                     break
 
     # ── Persist marker confusion matrix from the last completed epoch ───────────────
-    cm_path = cfg.outputs_dir / "stage1_cm.npy"
+    cm_path = cfg.outputs_dir / "confusion_matrix.npy"
     np.save(cm_path, val_cm)
 
     # ── Last checkpoint ───────────────────────────────────────────────────────
@@ -1756,13 +1756,13 @@ def train_stage1(
         "epoch":            epoch,
         "model_state_dict": model.state_dict(),
         "val_loss":         val_m.get("val_loss", float("nan")),
-    }, cfg.checkpoints_dir / f"{cfg.STAGE1_CKPT_NAME}_last.pt")
+    }, cfg.checkpoints_dir / f"{cfg.CKPT_STEM}_last.pt")
 
     _save_panels(model, val_loader, cfg, device, tag="final")
-    _plot_training_curves(log_path, cfg.outputs_dir / "stage1_curves.png")
+    _plot_training_curves(log_path, cfg.outputs_dir / "training_curves.png")
 
-    print(f"[stage1] done.  best_val={best_val:.4f}  "
-          f"ckpt={cfg.checkpoints_dir / f'{cfg.STAGE1_CKPT_NAME}.pt'}")
+    print(f"[train] done.  best_val={best_val:.4f}  "
+          f"ckpt={cfg.checkpoints_dir / f'{cfg.CKPT_STEM}.pt'}")
 
 
 # ---------------------------------------------------------------------------

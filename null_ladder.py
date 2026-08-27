@@ -5,8 +5,8 @@ Rungs: constant, population template, input identity, shape prior (Gaussian
 blur of the brightfield Otsu mask), and size- and stratum-matched shuffled
 pairing. This is the reference implementation every result in the paper uses.
 
-    python null_ladder.py fidelity   # per-cell predictions -> data/r1_f{0,1}.pkl.gz
-    python null_ladder.py ladder     # the rungs            -> data/r2_nulls.pkl.gz
+    python null_ladder.py fidelity   # per-cell predictions -> data/predictions_fold{0,1}.pkl.gz
+    python null_ladder.py ladder     # the rungs            -> data/ladder_scores.pkl.gz
 
 Both need the images; see the README.
 """
@@ -33,7 +33,7 @@ from tqdm import tqdm
 # ------------------------------------------------------------------------
 # from _common.py
 # ------------------------------------------------------------------------
-from stemcell import (Config, StainingLoss, StemCellNet, StemCellDataset,
+from model import (Config, StainingLoss, StemCellNet, StemCellDataset,
                       ValTransform, build_cell_inventory, load_mask_cache,
                       make_split, make_inner_val_split, _OWN_CH,
                       _build_central_ellipse, _compute_positivity_batch)
@@ -181,17 +181,17 @@ def update_metrics_json(phase_key: str, phase_dict: dict) -> None:
 """Core reconstruction fidelity on held-out replicates (Protocol B).
 
 Inference only: loads the frozen per-fold Stage-1 checkpoints
-(stage1_f0_best.pt / stage1_f1_best.pt) and runs full-S_test inference for
+(model_fold0.pt / model_fold1.pt) and runs full-S_test inference for
 each fold. Never touches checkpoints/ or trains anything.
 
-Per-cell records -> data/r1_f{fold}.pkl.gz
+Per-cell records -> data/predictions_fold{fold}.pkl.gz
 (parquet requested by the spec, but pyarrow/fastparquet are not in this
 repo's pinned requirements.txt -- pkl.gz is the project's existing
 convention for cached tables, so records are cached that way instead. Same
 column set for --figs-only replays.)
 
 Aggregate -> outputs/paper_recon/tables/T2_fidelity.csv
-             outputs/paper_recon/metrics.json['r1']
+             results/metrics.json key 'r1'
 Figures    -> F_qual_montage, F_fidelity_bars, F_fidelity_by_time
 
 Run from project root:
@@ -262,13 +262,13 @@ def run_fold(fold: int, device: torch.device, max_cells: int = 0) -> pd.DataFram
     if max_cells > 0:
         test_df = test_df.sample(n=min(max_cells, len(test_df)), random_state=SEED).reset_index(drop=True)
 
-    ckpt_path = cfg.checkpoints_dir / f"stage1_f{fold}_best.pt"
+    ckpt_path = cfg.checkpoints_dir / f"model_fold{fold}.pt"
     assert ckpt_path.exists(), f"missing checkpoint: {ckpt_path}"
     model = StemCellNet(cfg).to(device)
     ckpt = torch.load(ckpt_path, map_location=device, weights_only=True)
     model.load_state_dict(ckpt["model_state_dict"])
     model.eval()
-    print(f"[r1] fold={fold}  ckpt_epoch={ckpt.get('epoch','?')}  "
+    print(f"[fidelity] fold={fold}  ckpt_epoch={ckpt.get('epoch','?')}  "
           f"val_loss={ckpt.get('val_loss', float('nan')):.4f}  N_test={len(test_df):,}")
 
     stain_fn = StainingLoss().to(device)  # only _ssim_map used; weights irrelevant
@@ -284,7 +284,7 @@ def run_fold(fold: int, device: torch.device, max_cells: int = 0) -> pd.DataFram
 
     records: list[dict] = []
     with torch.no_grad():
-        for batch in tqdm(loader, desc=f"r1 fold{fold}", unit="batch"):
+        for batch in tqdm(loader, desc=f"fidelity fold{fold}", unit="batch"):
             bf     = batch["image"][:, 0:1].to(device)
             target = batch["image"][:, 1:4].to(device)          # [B,3,H,W] robust-[0,1]
             mask_t = batch["mask"].to(device)                    # [B,H,W] bool
@@ -475,7 +475,7 @@ def fig_qual_montage(all_df: pd.DataFrame, device: torch.device) -> None:
     masks_cache = {f: load_mask_cache(cfgs[f]) for f in (0, 1)}
     models: dict[int, StemCellNet] = {}
     for f in (0, 1):
-        ckpt_path = cfgs[f].checkpoints_dir / f"stage1_f{f}_best.pt"
+        ckpt_path = cfgs[f].checkpoints_dir / f"model_fold{f}.pt"
         m = StemCellNet(cfgs[f]).to(device)
         ckpt = torch.load(ckpt_path, map_location=device, weights_only=True)
         m.load_state_dict(ckpt["model_state_dict"])
@@ -565,29 +565,29 @@ def run_fidelity() -> None:
     args = ap.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    print(f"[r1] device={device}")
+    print(f"[fidelity] device={device}")
 
-    cache_paths = {f: PERCELDIR / f"r1_f{f}.pkl.gz" for f in (0, 1)}
+    cache_paths = {f: PERCELDIR / f"predictions_fold{f}.pkl.gz" for f in (0, 1)}
     dfs = []
     for fold in (0, 1):
         if cache_paths[fold].exists() and not args.force and not args.max_cells:
-            print(f"[r1] fold={fold}: cache exists, loading {cache_paths[fold]}")
+            print(f"[fidelity] fold={fold}: cache exists, loading {cache_paths[fold]}")
             df = pd.read_pickle(cache_paths[fold])
         elif args.figs_only:
             raise SystemExit(f"--figs-only but no cache at {cache_paths[fold]}")
         else:
             df = run_fold(fold, device, max_cells=args.max_cells)
             df.to_pickle(cache_paths[fold])
-            print(f"[r1] fold={fold}: wrote {cache_paths[fold]} ({len(df):,} cells)")
+            print(f"[fidelity] fold={fold}: wrote {cache_paths[fold]} ({len(df):,} cells)")
         dfs.append(df)
 
     all_df = pd.concat(dfs, ignore_index=True)
-    print(f"[r1] total cells: {len(all_df):,}")
+    print(f"[fidelity] total cells: {len(all_df):,}")
 
     agg = build_aggregate_table(all_df)
     agg_path = TABDIR / "T2_fidelity.csv"
     agg.round(4).to_csv(agg_path, index=False)
-    print(f"[r1] wrote {agg_path}")
+    print(f"[fidelity] wrote {agg_path}")
 
     overall_val, overall_lo, overall_hi = bootstrap_ci(all_df["pearson_own"].values)
     fold0_mean = float(np.nanmean(all_df[all_df["fold"] == 0]["pearson_own"]))
@@ -623,9 +623,9 @@ def run_fidelity() -> None:
         "n_mask_ok_false": int((~all_df["mask_ok"]).sum()),
     }
     update_metrics_json("r1", r1_metrics)
-    print(f"[r1] metrics.json updated")
+    print(f"[fidelity] metrics.json updated")
 
-    print("\n[r1] === GREEN-LIGHT CHECK ===")
+    print("\n[fidelity] === GREEN-LIGHT CHECK ===")
     print(f"  own-marker Pearson overall: {overall_val:.4f}  [{overall_lo:.4f}, {overall_hi:.4f}]  "
          f"fold0={fold0_mean:.4f} fold1={fold1_mean:.4f}")
     all_pass = 0.86 <= overall_val <= 0.90
@@ -636,11 +636,11 @@ def run_fidelity() -> None:
         print(f"  class={cls}: {v:.4f}  {'PASS' if ok else 'OUT OF [0.86,0.90] -- flag for report'}")
     print(f"  GREEN-LIGHT: {'PASS' if all_pass else 'REVIEW NEEDED (see per-class values above)'}")
 
-    print("\n[r1] plotting figures ...")
+    print("\n[fidelity] plotting figures ...")
     fig_fidelity_bars(all_df)
     fig_fidelity_by_time(all_df)
     fig_qual_montage(all_df, device)
-    print("[r1] done. figs -> outputs/paper_recon/figs/{F_fidelity_bars,F_fidelity_by_time,F_qual_montage}.{png,pdf,svg}")
+    print("[fidelity] done. figs -> outputs/paper_recon/figs/{F_fidelity_bars,F_fidelity_by_time,F_qual_montage}.{png,pdf,svg}")
 
 
 # ------------------------------------------------------------------------
@@ -657,7 +657,7 @@ per-cell intensity/positivity prediction rather than morphological
 reconstruction -- this script reports whatever number comes out, it does not
 retune anything to make the gap look bigger.
 
-Requires data/r1_f{0,1}.pkl.gz to exist (run
+Requires data/predictions_fold{0,1}.pkl.gz to exist (run
 reconstruction_fidelity.py first) for the matched (model) pearson_own values and cell
 metadata (class, time_label, sample, mask_area, mask_ok).
 
@@ -688,7 +688,7 @@ def collect_fold_arrays(fold: int, device: torch.device, max_cells: int = 0) -> 
     if max_cells > 0:
         test_df = test_df.sample(n=min(max_cells, len(test_df)), random_state=SEED).reset_index(drop=True)
 
-    ckpt_path = cfg.checkpoints_dir / f"stage1_f{fold}_best.pt"
+    ckpt_path = cfg.checkpoints_dir / f"model_fold{fold}.pt"
     model = StemCellNet(cfg).to(device)
     ckpt = torch.load(ckpt_path, map_location=device, weights_only=True)
     model.load_state_dict(ckpt["model_state_dict"])
@@ -709,7 +709,7 @@ def collect_fold_arrays(fold: int, device: torch.device, max_cells: int = 0) -> 
 
     ptr = 0
     with torch.no_grad():
-        for batch in tqdm(loader, desc=f"r2 collect fold{fold}", unit="batch"):
+        for batch in tqdm(loader, desc=f"ladder collect fold{fold}", unit="batch"):
             bf     = batch["image"][:, 0:1].to(device)
             target = batch["image"][:, 1:4]
             mask_t = batch["mask"]
@@ -901,7 +901,7 @@ def four_number_report(name: str, pred: np.ndarray, real: np.ndarray,
     c_val, c_strata, c_n = _stratum_weighted_r(pred, real, strata)
     d_val, d_strata, d_n = _stratum_weighted_r(pred, real_shuffled_stratified, strata)
     honest_delta = c_val - d_val
-    print(f"\n[r2] {name} -- stratum-confound four-number report (stratum = class x time_label):")
+    print(f"\n[ladder] {name} -- stratum-confound four-number report (stratum = class x time_label):")
     print(f"  (a) all cells, matched:                 r={a_val:.4f}  n={int((np.isfinite(pred)&np.isfinite(real)).sum()):,}")
     print(f"  (b) all cells, GLOBAL shuffle:           r={b_val:.4f}  (stratum ignored -- pure random pairing)")
     print(f"  (c) within-stratum, matched:             r={c_val:.4f}  ({c_strata} strata, n={c_n:,}) <- honest cell-specific number")
@@ -965,9 +965,9 @@ def run_ladder() -> None:
     args = ap.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    print(f"[r2] device={device}")
+    print(f"[ladder] device={device}")
 
-    r1_paths = {f: PERCELDIR / f"r1_f{f}.pkl.gz" for f in (0, 1)}
+    r1_paths = {f: PERCELDIR / f"predictions_fold{f}.pkl.gz" for f in (0, 1)}
     for f in (0, 1):
         assert r1_paths[f].exists(), f"the fidelity analysis must run first: missing {r1_paths[f]}"
 
@@ -978,7 +978,7 @@ def run_ladder() -> None:
     all_pos_pred, all_pos_shuffled_real = [], []
 
     for fold in (0, 1):
-        print(f"\n[r2] === fold {fold} ===")
+        print(f"\n[ladder] === fold {fold} ===")
         arrs = collect_fold_arrays(fold, device, max_cells=args.max_cells)
         pred_own, real_own, mask_arr, bf_disp, meta, cfg = (
             arrs["pred_own"], arrs["real_own"], arrs["mask"], arrs["bf_disp"], arrs["meta"], arrs["cfg"])
@@ -1059,9 +1059,9 @@ def run_ladder() -> None:
             torch.cuda.empty_cache()
 
     all_df = pd.concat(all_rows, ignore_index=True)
-    percell_path = PERCELDIR / "r2_nulls.pkl.gz"
+    percell_path = PERCELDIR / "ladder_scores.pkl.gz"
     all_df.to_pickle(percell_path)
-    print(f"\n[r2] wrote {percell_path} ({len(all_df):,} cells)")
+    print(f"\n[ladder] wrote {percell_path} ({len(all_df):,} cells)")
 
     matched = np.concatenate(all_matched)
     shuffled = np.concatenate(all_shuffled)
@@ -1069,7 +1069,7 @@ def run_ladder() -> None:
     pos_shuf_real_all = np.concatenate(all_pos_shuffled_real)
 
     delta_val, delta_lo, delta_hi = bootstrap_ci(matched - shuffled)
-    print("\n[r2] === HONESTY GATE ===")
+    print("\n[ladder] === HONESTY GATE ===")
     print(f"  Delta_specific (overall) = {delta_val:.4f}  [{delta_lo:.4f}, {delta_hi:.4f}]  "
          f"n={len(matched):,}")
 
@@ -1086,7 +1086,7 @@ def run_ladder() -> None:
     else:
         print(f"  Delta_specific > 0.10: {'YES' if delta_val > 0.10 else 'NO (between 0.02 and 0.10 -- borderline, report as-is)'}")
 
-    print("\n[r2] === MASK CONSISTENCY CHECK (shuffled-pairing null, own-marker Pearson) ===")
+    print("\n[ladder] === MASK CONSISTENCY CHECK (shuffled-pairing null, own-marker Pearson) ===")
     print("  matched   = _masked_pearson_stack(pred_own,       real_own,          mask_arr)  -> pearson(pred_i, real_i) within mask_i")
     print("  shuffled  = _masked_pearson_stack(pred_own,       real_own[partner], mask_arr)  -> pearson(pred_i, real_j) within mask_i")
     print("  The third argument to _masked_pearson_stack is mask_arr in BOTH calls (unpermuted, indexed by i, never mask_arr[partner_idx]).")
@@ -1111,7 +1111,7 @@ def run_ladder() -> None:
         "mask-prior": float(np.nanmean(all_df["pearson_mask_prior"])),
         "constant": float(np.nanmean(all_df["pearson_const"])),
     }
-    print("\n[r2] ladder means:")
+    print("\n[ladder] ladder means:")
     for k, v in bar_means.items():
         print(f"  {k:>22s}: {v:.4f}")
 
@@ -1163,11 +1163,11 @@ def run_ladder() -> None:
     agg_df = pd.DataFrame(agg_rows)
     agg_path = TABDIR / "T3_nulls.csv"
     agg_df.round(4).to_csv(agg_path, index=False)
-    print(f"[r2] wrote {agg_path}")
+    print(f"[ladder] wrote {agg_path}")
 
-    print("\n[r2] plotting F_null_ladder ...")
+    print("\n[ladder] plotting F_null_ladder ...")
     fig_null_ladder(bar_means, matched, shuffled)
-    print("[r2] done.")
+    print("[ladder] done.")
 
 
 # ------------------------------------------------------------------------
@@ -1194,7 +1194,7 @@ answerable from the frozen per-cell table with no inference:
    distribution says more: how often the matched score actually beats its own
    shuffled partner, cell by cell, which no difference of means can show.
 
-Reads only data/r2_nulls.pkl.gz. Writes nothing under
+Reads only data/ladder_scores.pkl.gz. Writes nothing under
 outputs/paper_recon/.
 
 Output -> outputs/ladder_stats/ladder_statistics.{csv,md}
@@ -1203,7 +1203,7 @@ Run from repo root:  python scripts/ladder_statistics.py
 """
 sys.path.insert(0, ".")
 
-SRC = "data/r2_nulls.pkl.gz"
+SRC = "data/ladder_scores.pkl.gz"
 OUTDIR = "outputs/ladder_stats"
 N_BOOT = 2000
 

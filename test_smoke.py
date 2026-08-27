@@ -15,8 +15,8 @@ sys.path.insert(0, ".")
 
 import torch
 
-from stemcell import Config
-from stemcell import StemCellNet
+from model import Config
+from model import StemCellNet
 
 cfg = Config.default()
 

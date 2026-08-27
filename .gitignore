@@ -16,15 +16,13 @@ Thumbs.db
 .idea/
 .vscode/
 
-# Local caches and large intermediates (not part of the deliverable)
+# Generated at run time. The frozen copies of everything that matters are
+# tracked under results/ and data/.
+outputs/
+demo_output.png
 cache/
 *.log
 
-# outputs/ is a working directory: the analyses write their summaries there.
-# The per-cell prediction tables ARE tracked, because every ladder rung, the
-# clustered bootstrap and the triage curve are recomputed from them, and the
-# paper's numbers cannot be checked without them.
-outputs/*
-!outputs/paper_recon/
-outputs/paper_recon/*
-!outputs/paper_recon/percell/
+# The dataset is Zhu et al.'s and is linked, not redistributed; sample_cell.npz
+# is the one illustrative cell.
+data/*.ome.bmp
