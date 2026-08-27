@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+title: >-
+  label-free-marker-reconstruction: a null ladder for label-free
+  marker reconstruction
+message: >-
+  If you use this software or the null ladder it implements, please
+  cite both the software and the paper below.
+type: software
+authors:
+  - given-names: Ali
+    family-names: Hatefi
+    email: Alihatefi@aut.ac.ir
+    orcid: 'https://orcid.org/0009-0001-9982-8793'
+    affiliation: >-
+      Department of Biomedical Engineering, Amirkabir University of
+      Technology, Tehran, Iran
+repository-code: 'https://github.com/Alihaatefi/label-free-marker-reconstruction'
+abstract: >-
+  Reference implementation of the null ladder, a set of predictors
+  carrying no cell-specific information scored under one metric on the
+  same cells and closed at the top by a noise ceiling, so that a
+  reported correlation can be placed on a bounded scale rather than
+  read against an implicit 1.0. Includes the analyses reproducing a
+  case study that reconstructs three lineage-specific fluorescence
+  marker maps (GFAP, Olig2, NeuN) from a single brightfield image of
+  neural stem cells, evaluated across independent biological
+  replicates on 120,924 cells.
+keywords:
+  - label-free imaging
+  - virtual staining
+  - null baselines
+  - evaluation methodology
+  - stem cell differentiation
+  - image-to-image regression
+license: MIT
+version: 1.0.0
+# doi: 10.5281/zenodo.XXXXXXX   # uncomment once the Zenodo release is minted

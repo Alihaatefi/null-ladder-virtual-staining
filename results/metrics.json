@@ -1,0 +1,1764 @@
+{
+  "r1": {
+    "pearson_own": {
+      "overall": {
+        "value": 0.8907720324920906,
+        "ci_low": 0.8902947860377126,
+        "ci_high": 0.8912547770572634,
+        "n": 120924,
+        "fold0": 0.8867105965200333,
+        "fold1": 0.8948234718677452,
+        "note": ""
+      },
+      "per_class": {
+        "a": {
+          "value": 0.9085987606443664,
+          "ci_low": 0.907864121444669,
+          "ci_high": 0.90931216166965,
+          "n": 55466,
+          "fold0": 0.9049852874013466,
+          "fold1": 0.9120639377826892,
+          "note": ""
+        },
+        "n": {
+          "value": 0.8778219151288091,
+          "ci_low": 0.8769778979971337,
+          "ci_high": 0.8786392287699868,
+          "n": 37771,
+          "fold0": 0.8708142150063953,
+          "fold1": 0.8851900482305806,
+          "note": ""
+        },
+        "o": {
+          "value": 0.8727254233479156,
+          "ci_low": 0.871665254123286,
+          "ci_high": 0.873730670735441,
+          "n": 27687,
+          "fold0": 0.873129135213684,
+          "fold1": 0.8723197820843819,
+          "note": ""
+        }
+      }
+    },
+    "ssim_own_mean": 0.7579276407113505,
+    "mae_own_mean": 0.10870349086467423,
+    "rmse_own_mean": 0.14484270509026528,
+    "psnr_own_mean": 17.314342434558018,
+    "pos_pearson_own": 0.7999949775173687,
+    "cf_pearson_own": 0.976456646746189,
+    "n_total": 120924,
+    "n_mask_ok_true": 119141,
+    "n_mask_ok_false": 1783
+  },
+  "r2": {
+    "delta_specific": {
+      "overall": {
+        "value": 0.473312861680268,
+        "ci_low": 0.4718284391772219,
+        "ci_high": 0.4749825963907675,
+        "n": 120924,
+        "fold0": 0.47374138158322054,
+        "fold1": 0.4728854106879514,
+        "note": ""
+      },
+      "per_class": {
+        "a": {
+          "value": 0.48645091525045503,
+          "ci_low": 0.483997476421493,
+          "ci_high": 0.4888751372126245,
+          "n": 55466,
+          "fold0": 0.49110220376952163,
+          "fold1": 0.48199068555764063,
+          "note": ""
+        },
+        "n": {
+          "value": 0.4406704482345506,
+          "ci_low": 0.4378220894544095,
+          "ci_high": 0.4432609212029957,
+          "n": 37771,
+          "fold0": 0.43833224439262,
+          "fold1": 0.44312891489628936,
+          "note": ""
+        },
+        "o": {
+          "value": 0.4915270835728057,
+          "ci_low": 0.4884775546969806,
+          "ci_high": 0.494494511650548,
+          "n": 27687,
+          "fold0": 0.48917483488158187,
+          "fold1": 0.4938904036735103,
+          "note": ""
+        }
+      }
+    },
+    "ladder_means": {
+      "model": 0.8907720324920906,
+      "shuffled": 0.4174726434182822,
+      "population-template": 0.5653757651841627,
+      "BF-identity": -0.24899972086781327,
+      "mask-prior": 0.6880944464625193,
+      "constant": 0.0
+    },
+    "mask_consistency_check": "shuffled branch of _masked_pearson_stack called with mask_arr (unpermuted, indexed by i) in both the matched and shuffled calls -- confirmed shuffled = pearson(pred_i, real_j) within mask_i, not mask_j.",
+    "positivity_null_stratum_report": {
+      "a_all_cells_matched": 0.7999949775173687,
+      "b_all_cells_global_shuffle": 0.0006064319641791947,
+      "c_within_stratum_matched": 0.7097976021535409,
+      "c_n_strata": 9,
+      "c_n_cells": 120924,
+      "d_within_stratum_shuffled": 0.4320681203336898,
+      "d_n_strata": 9,
+      "d_n_cells": 120924,
+      "honest_delta_c_minus_d": 0.27772948181985113
+    },
+    "central_fraction_null_stratum_report": {
+      "a_all_cells_matched": 0.976456646746189,
+      "b_all_cells_global_shuffle": 0.000585519312168432,
+      "c_within_stratum_matched": 0.9743182706962692,
+      "c_n_strata": 9,
+      "c_n_cells": 120924,
+      "d_within_stratum_shuffled": 0.8652734932143648,
+      "d_n_strata": 9,
+      "d_n_cells": 120924,
+      "honest_delta_c_minus_d": 0.10904477748190444
+    },
+    "n_total": 120924,
+    "note": "population-template computed from a 5000-cell/class subsample of train_inner (not the full ~17-51k) for tractability; shuffled null matched within (class, time_label) stratum, mask_area +-10%, seed=42, 6 permutations (1 main + 5 for spread, std reported per cell as pearson_own_shuffled_std). positivity/central-fraction null reports the stratum-aware four-number breakdown (a-d) per the user's 2026-07-24 request, since a globally-pooled matched-vs-shuffled r can be inflated or deflated by between-stratum (class x time_label) variance shared by both terms.",
+    "partial_correlation": {
+      "positivity": {
+        "partial_r": 0.511297808675728,
+        "partial_r_ci_lo": 0.5057900139653039,
+        "partial_r_ci_hi": 0.5164072259683749,
+        "r2_base_strata_size": 0.6468066678611522,
+        "r2_full_with_pred": 0.7391403933546671,
+        "incremental_r2": 0.09233372549351493,
+        "incremental_r2_ci_lo": 0.08967520511585451,
+        "incremental_r2_ci_hi": 0.09479355181013936,
+        "n": 120924,
+        "n_boot": 300,
+        "fold0": {
+          "partial_r": 0.5142650498886702,
+          "incremental_r2": 0.08773917623714422
+        },
+        "fold1": {
+          "partial_r": 0.570045847705275,
+          "incremental_r2": 0.11809471261371762
+        }
+      },
+      "central_fraction": {
+        "partial_r": 0.8228074226929888,
+        "partial_r_ci_lo": 0.8195844091237984,
+        "partial_r_ci_hi": 0.8256972442089808,
+        "r2_base_strata_size": 0.8634080692479571,
+        "r2_full_with_pred": 0.9558824529607802,
+        "incremental_r2": 0.09247438371282313,
+        "incremental_r2_ci_lo": 0.09075322555613168,
+        "incremental_r2_ci_hi": 0.09413427432408536,
+        "n": 120924,
+        "n_boot": 300,
+        "fold0": {
+          "partial_r": 0.8243096865334971,
+          "incremental_r2": 0.09652705761501734
+        },
+        "fold1": {
+          "partial_r": 0.8289436155185425,
+          "incremental_r2": 0.08917315907981527
+        }
+      }
+    },
+    "size_free_null_decomposition": {
+      "positivity": {
+        "a": 0.7999949775173687,
+        "c": 0.7097976021535409,
+        "d": 0.4320681203336898,
+        "e": -0.01175888270782265,
+        "group_component_a_minus_c": 0.09019737536382777,
+        "size_component_d_minus_e": 0.44382700304151246,
+        "residual_component_c_minus_d": 0.27772948181985113,
+        "telescoped_check": 0.7999949775173687
+      },
+      "central_fraction": {
+        "a": 0.976456646746189,
+        "c": 0.9743182706962692,
+        "d": 0.8652734932143648,
+        "e": 0.002319930795084798,
+        "group_component_a_minus_c": 0.0021383760499198434,
+        "size_component_d_minus_e": 0.86295356241928,
+        "residual_component_c_minus_d": 0.10904477748190444,
+        "telescoped_check": 0.976456646746189
+      }
+    },
+    "shape_controlled_delta_model_minus_mask_prior": {
+      "overall": {
+        "value": 0.20267758602957134,
+        "ci_low": 0.20196684699413792,
+        "ci_high": 0.20336579486398146,
+        "n": 120924,
+        "fold0": 0.2026588344354627,
+        "fold1": 0.20269629146953166
+      },
+      "a": {
+        "value": 0.17534673742888943,
+        "ci_low": 0.1745567697547442,
+        "ci_high": 0.17616738554360986,
+        "n": 55466,
+        "fold0": 0.1767969078321631,
+        "fold1": 0.17395608168297977
+      },
+      "n": {
+        "value": 0.2733342115224352,
+        "ci_low": 0.27192825252539526,
+        "ci_high": 0.27474047296711224,
+        "n": 37771,
+        "fold0": 0.26762304104556583,
+        "fold1": 0.2793391294706057
+      },
+      "o": {
+        "value": 0.16103782033551878,
+        "ci_low": 0.1598578551679686,
+        "ci_high": 0.16230318894213042,
+        "n": 27687,
+        "fold0": 0.1626300765346125,
+        "fold1": 0.15943795451230194
+      }
+    },
+    "bf_identity_sign_flip": {
+      "raw_bf": {
+        "value": -0.24899972086781327,
+        "ci_low": -0.25084525384268874,
+        "ci_high": -0.2472044196380097
+      },
+      "neg_bf": {
+        "value": 0.24899972086781327,
+        "ci_low": 0.2472044196380097,
+        "ci_high": 0.25084525384268874
+      },
+      "mechanism_note": "brightfield = transmitted-light absorption (dense material -> darker); fluorescence = emission (dense/expressing material -> brighter); raw BF as a stain predictor has correct shape, inverted intensity polarity."
+    },
+    "mask_provenance": {
+      "call_sites": [
+        "line 225: masks[key] = cell_mask(load_gray(row[\"bf_path\"]), cfg)",
+        "line 377: mask, mask_ok = cell_mask(planes[0], self._cfg)"
+      ],
+      "all_bf_derived": true,
+      "verdict": "BF-ONLY -- every cell_mask() call site passes either bf_path directly (precompute_masks) or planes[0], which is bf_plane = load_gray(row['bf_path']) (StemCellDataset.__getitem__ fallback). No fluorescence channel (gfap_path, olig2_path, neun_path) is ever passed to cell_mask()."
+    },
+    "label_free_baseline": {
+      "positivity": {
+        "r2_base_bf_only": 0.3817978326318654,
+        "r2_full_with_pred": 0.6704687502898359,
+        "incremental_r2": 0.2886709176579705,
+        "incremental_r2_ci_lo": 0.28363136275322337,
+        "incremental_r2_ci_hi": 0.29273009627894575,
+        "fold0": {
+          "r2_base": 0.3375242418177029,
+          "r2_full": 0.6433449251283186,
+          "incremental_r2": 0.30582068331061574
+        },
+        "fold1": {
+          "r2_base": 0.4358007780290075,
+          "r2_full": 0.7088730125336999,
+          "incremental_r2": 0.2730722345046924
+        },
+        "n": 120924,
+        "n_boot": 300,
+        "features": [
+          "mask_area_z",
+          "mask_area_z^2",
+          "mask_area_z^3",
+          "bf_mean",
+          "bf_std",
+          "bf_p5",
+          "bf_p25",
+          "bf_p50",
+          "bf_p75",
+          "bf_p95"
+        ]
+      },
+      "central_fraction": {
+        "r2_base_bf_only": 0.8375151829855165,
+        "r2_full_with_pred": 0.9537254202146962,
+        "incremental_r2": 0.11621023722917967,
+        "incremental_r2_ci_lo": 0.11437302970551033,
+        "incremental_r2_ci_hi": 0.11789265293221074,
+        "fold0": {
+          "r2_base": 0.8333902107755702,
+          "r2_full": 0.9507756669004828,
+          "incremental_r2": 0.11738545612491258
+        },
+        "fold1": {
+          "r2_base": 0.8420829795029084,
+          "r2_full": 0.9567175031119962,
+          "incremental_r2": 0.11463452360908777
+        },
+        "n": 120924,
+        "n_boot": 300,
+        "features": [
+          "mask_area_z",
+          "mask_area_z^2",
+          "mask_area_z^3",
+          "bf_mean",
+          "bf_std",
+          "bf_p5",
+          "bf_p25",
+          "bf_p50",
+          "bf_p75",
+          "bf_p95"
+        ]
+      }
+    },
+    "fold_spread_note": "Every number above now carries fold0/fold1 point estimates beside its bootstrap CI. The bootstrap CI treats ~120k cells as independent draws and is therefore too tight; with n=2 biological replicates (fold0=sample2 held out, fold1=sample1 held out), the fold0-vs-fold1 spread is the honest uncertainty, not the bootstrap CI width."
+  },
+  "r3": {
+    "monotone": false,
+    "within-replicate": {
+      "value": 0.8922336210214559,
+      "ci_low": 0.8873785149580274,
+      "ci_high": 0.8970399473573245,
+      "n": 18140,
+      "fold0": 0.895278654140649,
+      "fold1": 0.8891811929658876,
+      "note": ""
+    },
+    "random-split (LEAKY)": {
+      "value": 0.8942055743108026,
+      "ci_low": 0.8924682101096028,
+      "ci_high": 0.8958982882300902,
+      "n": 48370,
+      "fold0": 0.8935365156336331,
+      "fold1": 0.8948746329879721,
+      "note": ""
+    },
+    "cross-replicate (headline)": {
+      "value": 0.8907720659961045,
+      "ci_low": 0.8860245522513669,
+      "ci_high": 0.8955156414874617,
+      "n": 120924,
+      "fold0": 0.8867105965200333,
+      "fold1": 0.8948234718677452,
+      "note": ""
+    }
+  },
+  "r4": {
+    "spec_agree_overall": {
+      "value": 0.4426251199100261,
+      "ci_low": 0.43979648374185437,
+      "ci_high": 0.4453214415666038,
+      "n": 120924,
+      "fold0": null,
+      "fold1": null,
+      "note": ""
+    },
+    "spec_agree_per_class": {
+      "Astrocyte": 0.41371290520318754,
+      "Neuron": 0.6503666834343809,
+      "Oligodendrocyte": 0.21714161881027197
+    },
+    "confusion_matrix": [
+      [
+        23035,
+        8664,
+        11578
+      ],
+      [
+        7427,
+        4217,
+        16163
+      ],
+      [
+        15683,
+        7885,
+        26272
+      ]
+    ],
+    "confusion_matrix_order": [
+      "GFAP",
+      "Olig2",
+      "NeuN"
+    ],
+    "cross_channel_bleed": {
+      "bleed_olig2": {
+        "value": 0.7777418520087956,
+        "ci_low": 0.776510451677641,
+        "ci_high": 0.7790278295566317,
+        "n": 93237,
+        "fold0": null,
+        "fold1": null,
+        "note": ""
+      },
+      "bleed_neun": {
+        "value": 0.5514764937130279,
+        "ci_low": 0.5501959781383693,
+        "ci_high": 0.552661456257191,
+        "n": 83153,
+        "fold0": null,
+        "fold1": null,
+        "note": ""
+      },
+      "bleed_gfap": {
+        "value": 0.7181345718469676,
+        "ci_low": 0.7165277638183414,
+        "ci_high": 0.719737168242678,
+        "n": 65456,
+        "fold0": null,
+        "fold1": null,
+        "note": ""
+      }
+    },
+    "chance": 0.3333333333333333
+  },
+  "r6": {
+    "bg_std_real_mean": 0.051080673101732664,
+    "bg_std_pred_mean": 0.041922446681447,
+    "hf_energy_frac_real_mean": 0.0008993027460999732,
+    "hf_energy_frac_pred_mean": 0.00044374978882690837,
+    "hf_cutoff_frac_of_nyquist": 0.5,
+    "total_power_ratio_db_pred_over_real": -0.5363656947102933,
+    "denoising_claim_supported": true,
+    "note": "descriptive phase, no green-light. bg region = outside ELLIPSE_OUTER_R."
+  },
+  "r5": {
+    "positivity": {
+      "overall": {
+        "pearson_r": 0.7999949775173686,
+        "spearman_rho": 0.7892857381266473,
+        "r2": 0.6399919640530152,
+        "slope": 0.9702543770874317,
+        "intercept": 0.02997853987873342,
+        "n": 120924
+      },
+      "per_class": {
+        "a": {
+          "pearson_r": 0.7392756062963933,
+          "spearman_rho": 0.7237988554727758,
+          "r2": 0.5465284220648999,
+          "slope": 0.9280866965797591,
+          "intercept": 0.06648085956754991,
+          "n": 55466
+        },
+        "n": {
+          "pearson_r": 0.8353013692828823,
+          "spearman_rho": 0.846748443165767,
+          "r2": 0.6977283775258583,
+          "slope": 0.9840737084057262,
+          "intercept": 0.007272073505759699,
+          "n": 37771
+        },
+        "o": {
+          "pearson_r": 0.7841627504229225,
+          "spearman_rho": 0.7625423688496754,
+          "r2": 0.6149112191508428,
+          "slope": 0.9438948596166473,
+          "intercept": 0.055847134533837293,
+          "n": 27687
+        }
+      },
+      "bland_altman": {
+        "bias": -0.008510847573159118,
+        "loa_lo": -0.15042654758046867,
+        "loa_hi": 0.13340485243415043
+      },
+      "regime_note": "slope near 1: both ranking and absolute scale preserved"
+    },
+    "central_fraction": {
+      "overall": {
+        "pearson_r": 0.9764566467461888,
+        "spearman_rho": 0.977949296480525,
+        "r2": 0.9534675829748114,
+        "slope": 0.9845423309841316,
+        "intercept": 0.0149433740125672,
+        "n": 120924
+      },
+      "per_class": {
+        "a": {
+          "pearson_r": 0.9737122991765367,
+          "spearman_rho": 0.9764644476752937,
+          "r2": 0.9481156415676573,
+          "slope": 0.9672159681784918,
+          "intercept": 0.028782596879495873,
+          "n": 55466
+        },
+        "n": {
+          "pearson_r": 0.9789096587616171,
+          "spearman_rho": 0.9796945740226962,
+          "r2": 0.9582641200167854,
+          "slope": 1.011483678813924,
+          "intercept": -0.006261672268579634,
+          "n": 37771
+        },
+        "o": {
+          "pearson_r": 0.978634368253511,
+          "spearman_rho": 0.9793270863162488,
+          "r2": 0.9577252267269484,
+          "slope": 0.9814497525063907,
+          "intercept": 0.016841034931870575,
+          "n": 27687
+        }
+      },
+      "bland_altman": {
+        "bias": -0.004948863322334986,
+        "loa_lo": -0.08596352374085707,
+        "loa_hi": 0.07606579709618709
+      }
+    }
+  },
+  "r4b": {
+    "cohen_kappa": {
+      "value": 0.1288853982236733,
+      "ci_low": 0.12487508519119463,
+      "ci_high": 0.13284818599191384,
+      "n_boot": 1000,
+      "fold0": 0.13680284363644302,
+      "fold1": 0.1305876037418685
+    },
+    "majority_class_baseline": {
+      "label": "NeuN",
+      "agreement": 0.41215970361549403,
+      "real_marginal_counts": {
+        "GFAP": 43277,
+        "Olig2": 27807,
+        "NeuN": 49840
+      }
+    },
+    "marginal_matched_null": {
+      "mean": 0.36014104726935925,
+      "ci_lo": 0.35767899672521586,
+      "ci_hi": 0.3626008898150905,
+      "n_perm": 1000,
+      "note": "replaces 1/3 as the F_spec_bars primary reference line"
+    },
+    "precision_recall_f1": [
+      {
+        "marker": "GFAP",
+        "recall": 0.5322688726113178,
+        "precision": 0.49918734424097955,
+        "f1": 0.5151976023797276,
+        "real_marginal": 43277,
+        "pred_marginal": 46145
+      },
+      {
+        "marker": "Olig2",
+        "recall": 0.15165246161038587,
+        "precision": 0.20307232976981604,
+        "f1": 0.17363555884956663,
+        "real_marginal": 27807,
+        "pred_marginal": 20766
+      },
+      {
+        "marker": "NeuN",
+        "recall": 0.5271268057784911,
+        "precision": 0.4864014218799178,
+        "f1": 0.5059459043070493,
+        "real_marginal": 49840,
+        "pred_marginal": 54013
+      }
+    ],
+    "real_vs_real_cross_channel": {
+      "bleed_real_gfap": {
+        "value": 0.725396917563445,
+        "ci_low": 0.7233476544529842,
+        "ci_high": 0.727375871698658,
+        "n": 65458
+      },
+      "bleed_real_olig2": {
+        "value": 0.7930101176538822,
+        "ci_low": 0.7914608623420205,
+        "ci_high": 0.7945217630519849,
+        "n": 93237
+      },
+      "bleed_real_neun": {
+        "value": 0.511276804713852,
+        "ci_low": 0.5099350872416246,
+        "ci_high": 0.512587490842458,
+        "n": 83153
+      }
+    },
+    "high_margin_stratification": {
+      "headline_all_cells": {
+        "agreement": 0.4426251199100261,
+        "n": 120924
+      },
+      "high_margin_top_quartile": {
+        "agreement": 0.5681585127848897,
+        "n": 30231
+      },
+      "low_margin_remainder": {
+        "agreement": 0.4007806556184049,
+        "n": 90693
+      },
+      "margin_q75_threshold": 0.6913451152555256,
+      "note": "secondary stratification, pre-registered in the R4b request; ALL-cells agreement remains the headline"
+    }
+  },
+  "r10": {
+    "composite_convention": "R=clip(Olig2+NeuN,0,1); G=clip(GFAP+Olig2,0,1); B=0; GFAP->green, NeuN->red, Olig2->yellow; identical for real & pred; inputs are the [0,1] robust-normalised maps, no extra per-channel scaling.",
+    "per_channel_fidelity": {
+      "gfap": {
+        "pearson": {
+          "value": 0.8850515034389764,
+          "ci_low": 0.8845146630664609,
+          "ci_high": 0.8855983135593799,
+          "n": 120922,
+          "fold0": 0.8831244449801946,
+          "fold1": 0.8869738504968844,
+          "note": ""
+        },
+        "ssim_mean": 0.7812814011664552,
+        "mae": {
+          "value": 0.11509146413577873,
+          "ci_low": 0.11483371575098197,
+          "ci_high": 0.11536345185356786,
+          "n": 120924,
+          "fold0": 0.11504951170959772,
+          "fold1": 0.11513331261125308,
+          "note": ""
+        }
+      },
+      "olig2": {
+        "pearson": {
+          "value": 0.8732990078245102,
+          "ci_low": 0.8728350527866237,
+          "ci_high": 0.8737773998179521,
+          "n": 120923,
+          "fold0": 0.8717523895554048,
+          "fold1": 0.8748418193319845,
+          "note": ""
+        },
+        "ssim_mean": 0.726556747975663,
+        "mae": {
+          "value": 0.12322597596984634,
+          "ci_low": 0.12303218212894089,
+          "ci_high": 0.12342230759364829,
+          "n": 120924,
+          "fold0": 0.1252240958343403,
+          "fold1": 0.12123280709366818,
+          "note": ""
+        }
+      },
+      "neun": {
+        "pearson": {
+          "value": 0.8563079341814991,
+          "ci_low": 0.8557512808403067,
+          "ci_high": 0.856837276594997,
+          "n": 120924,
+          "fold0": 0.8504936214252353,
+          "fold1": 0.8621078400970964,
+          "note": ""
+        },
+        "ssim_mean": 0.6225354931034118,
+        "mae": {
+          "value": 0.13067906255250147,
+          "ci_low": 0.1304413765857157,
+          "ci_high": 0.1309229028473044,
+          "n": 120924,
+          "fold0": 0.13525123389013932,
+          "fold1": 0.1261182202483579,
+          "note": ""
+        }
+      }
+    },
+    "angular_error_deg": {
+      "mean": {
+        "value": 13.55059375529284,
+        "ci_low": 13.525376515843544,
+        "ci_high": 13.57369192929898,
+        "n": 120924,
+        "fold0": 14.150525888111359,
+        "fold1": 12.952148148399344,
+        "note": ""
+      },
+      "median": 12.657830071396738,
+      "per_class": {
+        "a": {
+          "mean": {
+            "value": 10.806324982611997,
+            "ci_low": 10.78595320985478,
+            "ci_high": 10.827360699636865,
+            "n": 55466,
+            "fold0": 11.264883518160062,
+            "fold1": 10.366585583120543,
+            "note": ""
+          },
+          "median": 10.55106878560855
+        },
+        "n": {
+          "mean": {
+            "value": 14.652733729847451,
+            "ci_low": 14.614610717538596,
+            "ci_high": 14.691824861182527,
+            "n": 37771,
+            "fold0": 14.909578199289681,
+            "fold1": 14.382678761135079,
+            "note": ""
+          },
+          "median": 14.316885927175111
+        },
+        "o": {
+          "mean": {
+            "value": 17.544695057948005,
+            "ci_low": 17.486013240597792,
+            "ci_high": 17.604883165919713,
+            "n": 27687,
+            "fold0": 18.73804880082514,
+            "fold1": 16.345724922826502,
+            "note": ""
+          },
+          "median": 16.823271705761965
+        }
+      }
+    },
+    "deltaE_cie76": {
+      "mean": {
+        "value": 17.01015387944278,
+        "ci_low": 16.976763034211725,
+        "ci_high": 17.043932345262537,
+        "n": 120924,
+        "fold0": 17.36974795405176,
+        "fold1": 16.65145081547508,
+        "note": ""
+      },
+      "median": 15.72204542085412,
+      "per_class": {
+        "a": {
+          "mean": {
+            "value": 14.06305841942194,
+            "ci_low": 14.026567075402264,
+            "ci_high": 14.101163922126604,
+            "n": 55466,
+            "fold0": 14.448564167434334,
+            "fold1": 13.693373737991116,
+            "note": ""
+          },
+          "median": 13.14277902735342
+        },
+        "n": {
+          "mean": {
+            "value": 17.621343958747786,
+            "ci_low": 17.573343327514856,
+            "ci_high": 17.669849796575203,
+            "n": 37771,
+            "fold0": 17.84558121036756,
+            "fold1": 17.385573322526458,
+            "note": ""
+          },
+          "median": 16.85126276299505
+        },
+        "o": {
+          "mean": {
+            "value": 22.080343365486268,
+            "ci_low": 21.994091240595964,
+            "ci_high": 22.164870355264,
+            "n": 27687,
+            "fold0": 22.42194787947831,
+            "fold1": 21.73713112624555,
+            "note": ""
+          },
+          "median": 20.747173366834172
+        }
+      }
+    },
+    "dominant_hue_error_deg": {
+      "mean": {
+        "value": 5.441793684472389,
+        "ci_low": 5.424245912555012,
+        "ci_high": 5.460070522321936,
+        "n": 120924,
+        "fold0": 5.795257250558576,
+        "fold1": 5.089205938709522,
+        "note": ""
+      },
+      "median": 4.902512998647046,
+      "per_class": {
+        "a": {
+          "mean": {
+            "value": 5.1209812456111665,
+            "ci_low": 5.100506245956506,
+            "ci_high": 5.141592828567647,
+            "n": 55466,
+            "fold0": 5.603634206980071,
+            "fold1": 4.658136249952182,
+            "note": ""
+          },
+          "median": 4.811445808922741
+        },
+        "n": {
+          "mean": {
+            "value": 4.474690157671184,
+            "ci_low": 4.4474966776729215,
+            "ci_high": 4.50098932362645,
+            "n": 37771,
+            "fold0": 4.518330586733096,
+            "fold1": 4.42880513343647,
+            "note": ""
+          },
+          "median": 4.0050918982091135
+        },
+        "o": {
+          "mean": {
+            "value": 7.403820991319817,
+            "ci_low": 7.354609425482583,
+            "ci_high": 7.454399299389119,
+            "n": 27687,
+            "fold0": 7.951712436796756,
+            "fold1": 6.853350953130113,
+            "note": ""
+          },
+          "median": 6.594234222695299
+        }
+      }
+    },
+    "colour_null_ladder_angular_error_deg": {
+      "model": 13.55059375529284,
+      "shuffled_pairing": 22.060337297509914,
+      "constant_mean_colour": 17.987009190886575,
+      "note": "angular error in degrees, lower = better; shuffled = pred_i vs real_j (same fold/sample, mask_area +-10%, seed 42); constant = flat population mean colour from 5000-cell/class train_inner subsample."
+    },
+    "deltaE_note": "CIE76 (Euclidean distance in CIELAB L*a*b*, i.e. the 1976 Delta-E). Agreement under an ARBITRARY false-colour convention -- not a perceptual claim about the real biology.",
+    "angular_valid_frac_mean": 0.997808396290887,
+    "n_total": 120924,
+    "n_angular_nan": 0
+  },
+  "r10b": {
+    "item1_supervision_split": {
+      "gfap": {
+        "own_subset": {
+          "class": "a",
+          "n": 55466,
+          "pearson": 0.9085987606443664,
+          "ssim": 0.8336478206546909,
+          "mae": 0.09736316566745648,
+          "shuffled_pearson_cached_own_channel": 0.42216931567581945,
+          "shuffled_pearson_recomputed": 0.4233704238184915,
+          "matched_pearson_recomputed": 0.9085983391410011
+        },
+        "non_own_subset": {
+          "n": 65458,
+          "pearson": 0.8650980665018866,
+          "ssim": 0.7369085846530498,
+          "mae": 0.13011358217855365,
+          "shuffled_pearson": 0.37134949801432465,
+          "matched_pearson_recomputed": 0.8650965057488365
+        }
+      },
+      "olig2": {
+        "own_subset": {
+          "class": "o",
+          "n": 27687,
+          "pearson": 0.8727254233479156,
+          "ssim": 0.7374054289256053,
+          "mae": 0.11906327592086571,
+          "shuffled_pearson_cached_own_channel": 0.38121676048355385,
+          "shuffled_pearson_recomputed": 0.37948776594672823,
+          "matched_pearson_recomputed": 0.872724278854892
+        },
+        "non_own_subset": {
+          "n": 93237,
+          "pearson": 0.8734693292614825,
+          "ssim": 0.7233352004198531,
+          "mae": 0.12446210193117208,
+          "shuffled_pearson": 0.38595005142942507,
+          "matched_pearson_recomputed": 0.8734710047124165
+        }
+      },
+      "neun": {
+        "own_subset": {
+          "class": "n",
+          "n": 37771,
+          "pearson": 0.8778219151288091,
+          "ssim": 0.6617772337053037,
+          "mae": 0.11776258674682781,
+          "shuffled_pearson_cached_own_channel": 0.43715146689425866,
+          "shuffled_pearson_recomputed": 0.4381852169109644,
+          "matched_pearson_recomputed": 0.8778237873271827
+        },
+        "non_own_subset": {
+          "n": 83153,
+          "pearson": 0.8465355318104381,
+          "ssim": 0.6047105224556414,
+          "mae": 0.13654617748108008,
+          "shuffled_pearson": 0.4448333736954814,
+          "matched_pearson_recomputed": 0.8465387685868636
+        }
+      }
+    },
+    "item2_angular_per_class": {
+      "a": {
+        "n": 55466,
+        "model": 10.806324982611997,
+        "constant": 15.502553967018082,
+        "shuffled": 17.925609032794753
+      },
+      "n": {
+        "n": 37771,
+        "model": 14.652733729847451,
+        "constant": 20.259123371416308,
+        "shuffled": 24.083288187460862
+      },
+      "o": {
+        "n": 27687,
+        "model": 17.544695057948005,
+        "constant": 19.864524585631447,
+        "shuffled": 27.58379451087193
+      },
+      "pooled": {
+        "model": 13.55059375529284,
+        "constant": 17.987009190886575,
+        "shuffled": 22.060337297509914
+      }
+    },
+    "item2_dominant_hue_per_class": {
+      "a": {
+        "n": 55466,
+        "model": 5.1210607724323305,
+        "constant": 4.068072570899199,
+        "shuffled": 5.695347657209389
+      },
+      "n": {
+        "n": 37771,
+        "model": 4.474636347586567,
+        "constant": 5.391859736353213,
+        "shuffled": 5.469252858888999
+      },
+      "o": {
+        "n": 27687,
+        "model": 7.403672058514715,
+        "constant": 5.6394824875240825,
+        "shuffled": 8.106494974646631
+      },
+      "pooled": {
+        "model": 5.441779254511271,
+        "constant": 4.841354891926925,
+        "shuffled": 6.176787314767239
+      }
+    },
+    "item3_colour_map_degeneracy": {
+      "tau_L2": 0.1,
+      "per_pixel_threshold": 0.05773502691896258,
+      "pixel_ambiguous_frac": 0.8336154681629971,
+      "cell_ambiguous_frac_gt50pct": 0.9971221593728292,
+      "by_class_pixel_frac": {
+        "a": 0.8623931152713712,
+        "n": 0.831827128428376,
+        "o": 0.778404228433279
+      },
+      "note": "STATED LIMITATION, not a defect: the false-colour map (R=clip(o+n), G=clip(g+o), B=0) has a 1-parameter co-preimage along (-1,+1,-1); yellow (R=G) is inherently ambiguous between pure Olig2 and GFAP+NeuN. Reported as the ceiling on any colorimetric reading of the composite."
+    },
+    "item4_undefined_pixels": {
+      "overall_undefined_frac": 0.002191603709112977,
+      "by_class": {
+        "a": 0.00011785472683079057,
+        "n": 0.0049973300156929135,
+        "o": 0.00251838063421983
+      },
+      "by_fold": {
+        "0": 0.002358944981022959,
+        "1": 0.002024677079335624
+      },
+      "concentration_note": "class spread 0.488 pp, fold spread 0.033 pp -- not concentrated in any one class or fold"
+    },
+    "definitions": {
+      "own_class_of_channel": {
+        "gfap": "a",
+        "olig2": "o",
+        "neun": "n"
+      },
+      "shuffle": "pred_i vs real_j, partner from build_shuffled_pairs (within fold, mask_area +-10%, seed 42)",
+      "constant_colour": "flat map = train_inner mean marker vector (5000 cells/class), per fold",
+      "cpu_only": true
+    }
+  },
+  "r4c": {
+    "high_margin_specificity": {
+      "n": 30231,
+      "margin_q75": 0.6913451152555256,
+      "agreement": 0.5681585127848897,
+      "cohen_kappa": {
+        "value": 0.24841219611661536,
+        "ci_low": 0.2397721908080512,
+        "ci_high": 0.25732283768117076
+      },
+      "majority_baseline": {
+        "label": "NeuN",
+        "agreement": 0.5459296748370878
+      },
+      "marginal_matched_null": {
+        "mean": 0.42542300949356615,
+        "ci_lo": 0.42033012470642717,
+        "ci_hi": 0.4306837352386623,
+        "n_perm": 1000
+      },
+      "note": "R4b item restricted to unambiguous (top-margin-quartile) cells; ALL-cells kappa=0.129 remains the headline."
+    }
+  },
+  "r7": {
+    "variants": {
+      "full": {
+        "n": 60387,
+        "pearson_own": 0.8763722675720294,
+        "mae_own": 0.11809239480903871,
+        "angular_error_deg": 14.654890654602493,
+        "pearson_gfap": 0.8753069127700895,
+        "pearson_olig2": 0.8639442385031858,
+        "pearson_neun": 0.8370927232832536,
+        "ssim_gfap": 0.7652938719577662,
+        "ssim_olig2": 0.7136573196278402,
+        "ssim_neun": 0.590516966552818,
+        "qualitative_single_seed": true
+      },
+      "l1_heavy": {
+        "n": 60387,
+        "pearson_own": 0.8742102276420302,
+        "mae_own": 0.11575134860962939,
+        "angular_error_deg": 14.624263314080189,
+        "pearson_gfap": 0.8740457044244683,
+        "pearson_olig2": 0.8623233378160156,
+        "pearson_neun": 0.8346033055702372,
+        "ssim_gfap": 0.7707263160588591,
+        "ssim_olig2": 0.7149317779868352,
+        "ssim_neun": 0.5936640825458994,
+        "qualitative_single_seed": true
+      },
+      "l1_ssim": {
+        "n": 60387,
+        "pearson_own": 0.8715672625194275,
+        "mae_own": 0.11847792057713782,
+        "angular_error_deg": 14.631139232528755,
+        "pearson_gfap": 0.8707543179076561,
+        "pearson_olig2": 0.8622150623480372,
+        "pearson_neun": 0.83060088858856,
+        "ssim_gfap": 0.7646632948743776,
+        "ssim_olig2": 0.719909924604616,
+        "ssim_neun": 0.5903790154863033,
+        "qualitative_single_seed": true
+      },
+      "l1_only": {
+        "n": 60387,
+        "pearson_own": 0.8686422288556733,
+        "mae_own": 0.1173229098482808,
+        "angular_error_deg": 14.598754760742734,
+        "pearson_gfap": 0.8674913694590268,
+        "pearson_olig2": 0.8582055556007538,
+        "pearson_neun": 0.8298925238010606,
+        "ssim_gfap": 0.7605205733883776,
+        "ssim_olig2": 0.7078327584612755,
+        "ssim_neun": 0.5853214872572545,
+        "qualitative_single_seed": true
+      },
+      "allch": {
+        "n": 60387,
+        "pearson_own": 0.8788475848489616,
+        "mae_own": 0.11562472705311802,
+        "angular_error_deg": 11.787242736033273,
+        "pearson_gfap": 0.8819749471711997,
+        "pearson_olig2": 0.871909748851164,
+        "pearson_neun": 0.8501102987119971,
+        "ssim_gfap": 0.7832725482267365,
+        "ssim_olig2": 0.7321817254024572,
+        "ssim_neun": 0.6226254018007155,
+        "qualitative_single_seed": true
+      },
+      "raw_bf": {
+        "n": 60387,
+        "pearson_own": 0.7746078977881543,
+        "mae_own": 0.15801432508249358,
+        "angular_error_deg": 19.748413977442443,
+        "pearson_gfap": 0.776550643102476,
+        "pearson_olig2": 0.7606615221158172,
+        "pearson_neun": 0.6945138603708039,
+        "ssim_gfap": 0.6422863201982115,
+        "ssim_olig2": 0.5842895148834075,
+        "ssim_neun": 0.5031989219483,
+        "qualitative_single_seed": true
+      }
+    },
+    "schedule": {
+      "fold": 0,
+      "epochs": 20,
+      "max_cells": 36000,
+      "seed": 42,
+      "label": "qualitative, single-seed"
+    },
+    "l1_heavy_definition": "L1=2.0, SSIM=0.5, Pearson=0.5 (mirror of full)",
+    "centrepiece_note": "full vs l1_heavy: angular error vs own-marker Pearson trade-off."
+  },
+  "r7b": {
+    "variants": {
+      "full": {
+        "specificity": {
+          "agreement": 0.43916737046052956,
+          "cohen_kappa": {
+            "value": 0.12659586185778404,
+            "ci_low": 0.1209081963582644,
+            "ci_high": 0.13230248434712494
+          },
+          "majority_baseline": {
+            "label": "NeuN",
+            "agreement": 0.4128703197708116
+          },
+          "marginal_matched_null": {
+            "mean": 0.357827661582791,
+            "ci_lo": 0.3541486578237038,
+            "ci_hi": 0.36145279613161774
+          },
+          "confusion_matrix": [
+            [
+              9884,
+              5058,
+              6793
+            ],
+            [
+              3208,
+              2623,
+              7889
+            ],
+            [
+              6221,
+              4698,
+              14013
+            ]
+          ],
+          "per_marker_f1": {
+            "GFAP": 0.4815825375170532,
+            "Olig2": 0.20100386988007204,
+            "NeuN": 0.522609879351819
+          }
+        },
+        "angular_per_class": {
+          "a": {
+            "model": 11.257865286337404,
+            "constant": 15.493528619458822,
+            "shuffled": 18.457052707820207,
+            "n": 27152
+          },
+          "n": {
+            "model": 15.36463806759401,
+            "constant": 19.938628851560733,
+            "shuffled": 24.42946537395599,
+            "n": 19359
+          },
+          "o": {
+            "model": 20.31279857778338,
+            "constant": 20.047924628431083,
+            "shuffled": 29.876158106332078,
+            "n": 13876
+          },
+          "pooled": {
+            "model": 14.655107550805768,
+            "constant": 17.965078695034027,
+            "shuffled": 22.99563623264299
+          }
+        },
+        "per_channel_own_nonown": {
+          "gfap": {
+            "own": {
+              "pearson": 0.8957473670283224,
+              "ssim": 0.8148474828321044,
+              "mae": 0.10646885076136277,
+              "n": 27152
+            },
+            "non_own": {
+              "pearson": 0.8586074057804157,
+              "ssim": 0.7248100554251942,
+              "mae": 0.13417680399522927,
+              "n": 33235
+            }
+          },
+          "olig2": {
+            "own": {
+              "pearson": 0.8645752190795065,
+              "ssim": 0.717790574924623,
+              "mae": 0.12828684702347004,
+              "n": 13876
+            },
+            "non_own": {
+              "pearson": 0.863755804589987,
+              "ssim": 0.7124242123951822,
+              "mae": 0.12929679295466012,
+              "n": 46511
+            }
+          },
+          "neun": {
+            "own": {
+              "pearson": 0.8576523887647938,
+              "ssim": 0.6264207739548185,
+              "mae": 0.12708821850538013,
+              "n": 19359
+            },
+            "non_own": {
+              "pearson": 0.8273938044433307,
+              "ssim": 0.5735758091116724,
+              "mae": 0.14880285314210265,
+              "n": 41028
+            }
+          }
+        }
+      },
+      "l1_heavy": {
+        "specificity": {
+          "agreement": 0.442081905045788,
+          "cohen_kappa": {
+            "value": 0.12890589997956337,
+            "ci_low": 0.12350153132934862,
+            "ci_high": 0.1348876198826433
+          },
+          "majority_baseline": {
+            "label": "NeuN",
+            "agreement": 0.4128703197708116
+          },
+          "marginal_matched_null": {
+            "mean": 0.35943030784771557,
+            "ci_lo": 0.35587005481312206,
+            "ci_hi": 0.3628761157202709
+          },
+          "confusion_matrix": [
+            [
+              10945,
+              4756,
+              6034
+            ],
+            [
+              3314,
+              2156,
+              8250
+            ],
+            [
+              6943,
+              4394,
+              13595
+            ]
+          ],
+          "per_marker_f1": {
+            "GFAP": 0.5098167082003866,
+            "Olig2": 0.17230080716055302,
+            "NeuN": 0.5148548597829997
+          }
+        },
+        "angular_per_class": {
+          "a": {
+            "model": 11.249509827738102,
+            "constant": 15.493528619458822,
+            "shuffled": 17.766752915054592,
+            "n": 27152
+          },
+          "n": {
+            "model": 15.280856473741139,
+            "constant": 19.938628851560733,
+            "shuffled": 24.208653989407477,
+            "n": 19359
+          },
+          "o": {
+            "model": 20.31310686715914,
+            "constant": 20.047924628431083,
+            "shuffled": 29.827779605694857,
+            "n": 13876
+          },
+          "pooled": {
+            "model": 14.624562607955351,
+            "constant": 17.965078695034027,
+            "shuffled": 22.603349686838616
+          }
+        },
+        "per_channel_own_nonown": {
+          "gfap": {
+            "own": {
+              "pearson": 0.894134185482191,
+              "ssim": 0.8174681216856338,
+              "mae": 0.10378682936749459,
+              "n": 27152
+            },
+            "non_own": {
+              "pearson": 0.8576337727304203,
+              "ssim": 0.7325396602328268,
+              "mae": 0.1298684794753364,
+              "n": 33235
+            }
+          },
+          "olig2": {
+            "own": {
+              "pearson": 0.8626157281248149,
+              "ssim": 0.7196727989314773,
+              "mae": 0.12601386385149105,
+              "n": 13876
+            },
+            "non_own": {
+              "pearson": 0.8622359137293899,
+              "ssim": 0.7135173511495739,
+              "mae": 0.12762057692602571,
+              "n": 46511
+            }
+          },
+          "neun": {
+            "own": {
+              "pearson": 0.8545754568622964,
+              "ssim": 0.6313692131618422,
+              "mae": 0.12517732619012312,
+              "n": 19359
+            },
+            "non_own": {
+              "pearson": 0.8251817755603043,
+              "ssim": 0.5758729734595671,
+              "mae": 0.15020537387435853,
+              "n": 41028
+            }
+          }
+        }
+      },
+      "l1_ssim": {
+        "specificity": {
+          "agreement": 0.4626658055541756,
+          "cohen_kappa": {
+            "value": 0.1531933846530188,
+            "ci_low": 0.1470695771606166,
+            "ci_high": 0.15870029927112986
+          },
+          "majority_baseline": {
+            "label": "NeuN",
+            "agreement": 0.4128703197708116
+          },
+          "marginal_matched_null": {
+            "mean": 0.3653618659645288,
+            "ci_lo": 0.3616341265504165,
+            "ci_hi": 0.3692516601255237
+          },
+          "confusion_matrix": [
+            [
+              11435,
+              3677,
+              6623
+            ],
+            [
+              3454,
+              2300,
+              7966
+            ],
+            [
+              7736,
+              2992,
+              14204
+            ]
+          ],
+          "per_marker_f1": {
+            "GFAP": 0.5155545536519387,
+            "Olig2": 0.20274141654546257,
+            "NeuN": 0.5287668683108423
+          }
+        },
+        "angular_per_class": {
+          "a": {
+            "model": 10.925312746969503,
+            "constant": 15.493528619458822,
+            "shuffled": 17.689132768975323,
+            "n": 27152
+          },
+          "n": {
+            "model": 15.554797561645712,
+            "constant": 19.938628851560733,
+            "shuffled": 24.298135459379893,
+            "n": 19359
+          },
+          "o": {
+            "model": 20.59486115447664,
+            "constant": 20.047924628431083,
+            "shuffled": 29.753907076590192,
+            "n": 13876
+          },
+          "pooled": {
+            "model": 14.631356270076887,
+            "constant": 17.965078695034027,
+            "shuffled": 22.5801604964002
+          }
+        },
+        "per_channel_own_nonown": {
+          "gfap": {
+            "own": {
+              "pearson": 0.8937893691643486,
+              "ssim": 0.8182591174217287,
+              "mae": 0.10398431126124066,
+              "n": 27152
+            },
+            "non_own": {
+              "pearson": 0.8519351380624637,
+              "ssim": 0.7208771124219726,
+              "mae": 0.13472536823319836,
+              "n": 33235
+            }
+          },
+          "olig2": {
+            "own": {
+              "pearson": 0.8596975655791017,
+              "ssim": 0.7197101225042337,
+              "mae": 0.12578077437936008,
+              "n": 13876
+            },
+            "non_own": {
+              "pearson": 0.8629659184823516,
+              "ssim": 0.7199695331691471,
+              "mae": 0.12427523540942956,
+              "n": 46511
+            }
+          },
+          "neun": {
+            "own": {
+              "pearson": 0.8489063828961518,
+              "ssim": 0.6217816873365327,
+              "mae": 0.13357038116547754,
+              "n": 19359
+            },
+            "non_own": {
+              "pearson": 0.8219657430519158,
+              "ssim": 0.5755617120752525,
+              "mae": 0.15149547104320876,
+              "n": 41028
+            }
+          }
+        }
+      },
+      "l1_only": {
+        "specificity": {
+          "agreement": 0.42785698908705516,
+          "cohen_kappa": {
+            "value": 0.11127815761687254,
+            "ci_low": 0.10591101861033116,
+            "ci_high": 0.11700345940573773
+          },
+          "majority_baseline": {
+            "label": "NeuN",
+            "agreement": 0.4128703197708116
+          },
+          "marginal_matched_null": {
+            "mean": 0.3562727242618444,
+            "ci_lo": 0.35265827081987844,
+            "ci_hi": 0.35999511484259855
+          },
+          "confusion_matrix": [
+            [
+              9684,
+              5769,
+              6282
+            ],
+            [
+              3105,
+              2413,
+              8202
+            ],
+            [
+              6428,
+              4764,
+              13740
+            ]
+          ],
+          "per_marker_f1": {
+            "GFAP": 0.47294393436218013,
+            "Olig2": 0.1809795244881122,
+            "NeuN": 0.5169689216645346
+          }
+        },
+        "angular_per_class": {
+          "a": {
+            "model": 11.18556660288123,
+            "constant": 15.493528619458822,
+            "shuffled": 17.629926306758776,
+            "n": 27152
+          },
+          "n": {
+            "model": 15.404546011786795,
+            "constant": 19.938628851560733,
+            "shuffled": 24.025979957490346,
+            "n": 19359
+          },
+          "o": {
+            "model": 20.15456681552397,
+            "constant": 20.047924628431083,
+            "shuffled": 29.343217522097397,
+            "n": 13876
+          },
+          "pooled": {
+            "model": 14.599034225509172,
+            "constant": 17.965078695034027,
+            "shuffled": 22.37192096667815
+          }
+        },
+        "per_channel_own_nonown": {
+          "gfap": {
+            "own": {
+              "pearson": 0.8889508225312908,
+              "ssim": 0.810511350107056,
+              "mae": 0.10583461461152166,
+              "n": 27152
+            },
+            "non_own": {
+              "pearson": 0.8499594166625092,
+              "ssim": 0.7196796054489898,
+              "mae": 0.13215088991794918,
+              "n": 33235
+            }
+          },
+          "olig2": {
+            "own": {
+              "pearson": 0.8565979841746888,
+              "ssim": 0.7122350152234664,
+              "mae": 0.12414060474439713,
+              "n": 13876
+            },
+            "non_own": {
+              "pearson": 0.85868497311706,
+              "ssim": 0.7065193978620159,
+              "mae": 0.12773935023302527,
+              "n": 46511
+            }
+          },
+          "neun": {
+            "own": {
+              "pearson": 0.8487901582951786,
+              "ssim": 0.6187431813921086,
+              "mae": 0.12854859210080097,
+              "n": 19359
+            },
+            "non_own": {
+              "pearson": 0.8209774127545291,
+              "ssim": 0.5695515112224333,
+              "mae": 0.14848430091181952,
+              "n": 41028
+            }
+          }
+        }
+      },
+      "allch": {
+        "specificity": {
+          "agreement": 0.4997930018050243,
+          "cohen_kappa": {
+            "value": 0.2121560259911195,
+            "ci_low": 0.20668840745828285,
+            "ci_high": 0.2181114883709839
+          },
+          "majority_baseline": {
+            "label": "NeuN",
+            "agreement": 0.4128703197708116
+          },
+          "marginal_matched_null": {
+            "mean": 0.36507538046268234,
+            "ci_lo": 0.3615331114312683,
+            "ci_hi": 0.3685072946163909
+          },
+          "confusion_matrix": [
+            [
+              12760,
+              2455,
+              6520
+            ],
+            [
+              4914,
+              2700,
+              6106
+            ],
+            [
+              6808,
+              3403,
+              14721
+            ]
+          ],
+          "per_marker_f1": {
+            "GFAP": 0.5521777700846009,
+            "Olig2": 0.24239159709130084,
+            "NeuN": 0.5631706803879186
+          }
+        },
+        "angular_per_class": {
+          "a": {
+            "model": 9.128406867899988,
+            "constant": 15.493528619458822,
+            "shuffled": 16.932686488205956,
+            "n": 27152
+          },
+          "n": {
+            "model": 14.212133700734805,
+            "constant": 19.938628851560733,
+            "shuffled": 24.01872055090109,
+            "n": 19359
+          },
+          "o": {
+            "model": 13.607640829193677,
+            "constant": 20.047924628431083,
+            "shuffled": 24.952994040964647,
+            "n": 13876
+          },
+          "pooled": {
+            "model": 11.787418214775316,
+            "constant": 17.965078695034027,
+            "shuffled": 21.047286005019092
+          }
+        },
+        "per_channel_own_nonown": {
+          "gfap": {
+            "own": {
+              "pearson": 0.8976702697389315,
+              "ssim": 0.8198295266991212,
+              "mae": 0.10376008616385264,
+              "n": 27152
+            },
+            "non_own": {
+              "pearson": 0.8691519264941849,
+              "ssim": 0.7534065912692464,
+              "mae": 0.12466654667902048,
+              "n": 33235
+            }
+          },
+          "olig2": {
+            "own": {
+              "pearson": 0.8640533104575989,
+              "ssim": 0.7221547968518639,
+              "mae": 0.12374278495537101,
+              "n": 13876
+            },
+            "non_own": {
+              "pearson": 0.8742533935912046,
+              "ssim": 0.7351731394887601,
+              "mae": 0.11436434276566192,
+              "n": 46511
+            }
+          },
+          "neun": {
+            "own": {
+              "pearson": 0.8630505844371176,
+              "ssim": 0.6313311898790012,
+              "mae": 0.12644739549858547,
+              "n": 19359
+            },
+            "non_own": {
+              "pearson": 0.8440070563225257,
+              "ssim": 0.6185175888094038,
+              "mae": 0.12080178350332586,
+              "n": 41028
+            }
+          }
+        }
+      },
+      "raw_bf": {
+        "specificity": {
+          "agreement": 0.40165929753092555,
+          "cohen_kappa": {
+            "value": 0.101899806333831,
+            "ci_low": 0.09638813000166015,
+            "ci_high": 0.10703617622559448
+          },
+          "majority_baseline": {
+            "label": "NeuN",
+            "agreement": 0.4128703197708116
+          },
+          "marginal_matched_null": {
+            "mean": 0.3338194810141255,
+            "ci_lo": 0.330153841058506,
+            "ci_hi": 0.3375896302184245
+          },
+          "confusion_matrix": [
+            [
+              11432,
+              6412,
+              3891
+            ],
+            [
+              4006,
+              5095,
+              4619
+            ],
+            [
+              10333,
+              6871,
+              7728
+            ]
+          ],
+          "per_marker_f1": {
+            "GFAP": 0.48128657432745336,
+            "Olig2": 0.31746526263318586,
+            "NeuN": 0.3754189944134078
+          }
+        },
+        "angular_per_class": {
+          "a": {
+            "model": 18.672048248249205,
+            "constant": 15.493528619458822,
+            "shuffled": 20.426588319501253,
+            "n": 27152
+          },
+          "n": {
+            "model": 19.484906757353873,
+            "constant": 19.938628851560733,
+            "shuffled": 25.132283479620387,
+            "n": 19359
+          },
+          "o": {
+            "model": 22.223607178217595,
+            "constant": 20.047924628431083,
+            "shuffled": 29.75112913694727,
+            "n": 13876
+          },
+          "pooled": {
+            "model": 19.74872964639779,
+            "constant": 17.965078695034027,
+            "shuffled": 24.077786110211626
+          }
+        },
+        "per_channel_own_nonown": {
+          "gfap": {
+            "own": {
+              "pearson": 0.764559196442795,
+              "ssim": 0.6774260702224191,
+              "mae": 0.16573093678086334,
+              "n": 27152
+            },
+            "non_own": {
+              "pearson": 0.7863470582009257,
+              "ssim": 0.6135781964534459,
+              "mae": 0.18264436100154097,
+              "n": 33235
+            }
+          },
+          "olig2": {
+            "own": {
+              "pearson": 0.8062206221515597,
+              "ssim": 0.6553953673860399,
+              "mae": 0.14871408183607665,
+              "n": 13876
+            },
+            "non_own": {
+              "pearson": 0.7470692396307166,
+              "ssim": 0.5630759350995601,
+              "mae": 0.1958753491526843,
+              "n": 46511
+            }
+          },
+          "neun": {
+            "own": {
+              "pearson": 0.766041700349374,
+              "ssim": 0.5623848229065587,
+              "mae": 0.1538591985209981,
+              "n": 19359
+            },
+            "non_own": {
+              "pearson": 0.6607642490372025,
+              "ssim": 0.47527214373218096,
+              "mae": 0.1883660192254804,
+              "n": 41028
+            }
+          }
+        }
+      }
+    },
+    "headline_kappa": {
+      "full": {
+        "value": 0.12659586185778404,
+        "ci_low": 0.1209081963582644,
+        "ci_high": 0.13230248434712494
+      },
+      "allch": {
+        "value": 0.2121560259911195,
+        "ci_low": 0.20668840745828285,
+        "ci_high": 0.2181114883709839
+      },
+      "delta_allch_minus_full": 0.08556016413333545,
+      "ci_disjoint": true,
+      "bounds_claim_to_continuous": false
+    },
+    "note": "inference only on checkpoints/ablation/; fold-0 S_test (sample 2), n=60387; qualitative single-seed (matches R7 schedule). Real dominant marker and the constant-colour null are variant-independent (computed once)."
+  }
+}
