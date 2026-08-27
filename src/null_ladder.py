@@ -30,10 +30,14 @@ from torch.utils.data import DataLoader
 from tqdm import tqdm
 
 
+# Run as `python src/null_ladder.py ...` from the repository root. Python puts
+# src/ on the path, not the root, so the root goes on before importing from it.
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 # ------------------------------------------------------------------------
 # from _common.py
 # ------------------------------------------------------------------------
-from model import (Config, StainingLoss, StemCellNet, StemCellDataset,
+from src.model import (Config, StainingLoss, StemCellNet, StemCellDataset,
                       ValTransform, build_cell_inventory, load_mask_cache,
                       make_split, make_inner_val_split, _OWN_CH,
                       _build_central_ellipse, _compute_positivity_batch)

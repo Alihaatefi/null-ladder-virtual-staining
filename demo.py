@@ -18,7 +18,7 @@ import cv2
 import numpy as np
 import torch
 
-from model import Config, StemCellNet, cell_mask, center_pad, robust_normalize, standardize_bf
+from src.model import Config, StemCellNet, cell_mask, center_pad, robust_normalize, standardize_bf
 
 MARKERS = ("GFAP", "Olig2", "NeuN")
 
@@ -71,7 +71,7 @@ def panel(img: np.ndarray) -> np.ndarray:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--fold", type=int, default=0, choices=(0, 1))
-    ap.add_argument("--npz", default="sample_cell.npz")
+    ap.add_argument("--npz", default="data/sample_cell.npz")
     ap.add_argument("--out", default="demo_output.png")
     args = ap.parse_args()
 
