@@ -14,6 +14,18 @@ authors:
     affiliation: >-
       Department of Biomedical Engineering, Amirkabir University of
       Technology, Tehran, Iran
+  - given-names: Hamed
+    family-names: Azarnoush
+    orcid: 'https://orcid.org/0000-0002-6406-2839'
+    affiliation: >-
+      Department of Biomedical Engineering, Amirkabir University of
+      Technology, Tehran, Iran
+  - given-names: Mohaddeseh
+    family-names: Vafaiee
+    orcid: 'https://orcid.org/0000-0002-3379-1406'
+    affiliation: >-
+      Department of Biomedical Engineering, Amirkabir University of
+      Technology, Tehran, Iran
 repository-code: 'https://github.com/Alihaatefi/label-free-marker-reconstruction'
 abstract: >-
   Reference implementation of the null ladder, a set of predictors

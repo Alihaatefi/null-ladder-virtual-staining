@@ -28,7 +28,7 @@ diff outputs/ladder_stats/ladder_statistics.md results/ladder_statistics.md
 ```
 
 The diff is empty: it reproduces the file the paper's `rho = 0.891 [0.877, 0.903]` is
-quoted from. `test_smoke.py` checks the model, also without the dataset.
+quoted from. `demo.py` checks the model itself, on the bundled cell.
 With the full images in place, `src/null_ladder.py fidelity` writes the per-cell
 predictions and `src/null_ladder.py ladder` scores every rung; that file is the
 reference implementation. `src/model.py` is the U-Net (3,349,763 parameters), its loss
