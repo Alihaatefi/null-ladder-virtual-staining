@@ -44,6 +44,6 @@ near-duplicates). 95% intervals:
 | Delta_spec | +0.4733 | [+0.4574, +0.4871] |
 | Delta_shape | +0.2027 | [+0.1805, +0.2293] |
 
-These are wider than the cell-level bootstrap intervals the manuscript
-currently prints, which is the point: the cell-level interval understates the
-uncertainty because it treats correlated cells as independent draws.
+These are wider than a cell-level bootstrap, which is the point: the cell-level
+interval understates the uncertainty because it treats correlated cells as
+independent draws. The manuscript quotes the clustered interval throughout.

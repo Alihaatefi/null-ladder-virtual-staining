@@ -194,7 +194,7 @@ marker-expression profiles these inducers drive.
 - This is the same imaging platform as the training data, so it probes biological
   (different-inducer) generalization, not cross-instrument generalization.
 
-Produced by `scripts/eval_inducer.py` (inference only; loads the frozen
+Produced by the inducer evaluation in the archival deposit (inference only; loads the frozen
 cross-validation stainers, never trains). Full dataset required (not redistributed).
 
 ---
@@ -203,7 +203,7 @@ cross-validation stainers, never trains). Full dataset required (not redistribut
 
 
 Frozen model_fold{0,1} checkpoints, inference only. Nulls defined exactly as in
-`scripts/null_ladder.py`; stratum is (inducer, time_label) and scoring
+`src/null_ladder.py`; stratum is (inducer, time_label) and scoring
 is per channel, because these cultures have no own-marker channel and Olig2 is
 not acquired for them.
 

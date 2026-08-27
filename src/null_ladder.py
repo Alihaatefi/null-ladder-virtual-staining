@@ -1323,9 +1323,9 @@ def run_statistics():
           "| own-marker rho | %.4f | [%.4f, %.4f] |" % (float(np.nanmean(m)), lo_rho, hi_rho),
           "| Delta_spec | %+.4f | [%+.4f, %+.4f] |" % (d_spec_arith, lo_spec, hi_spec),
           "| Delta_shape | %+.4f | [%+.4f, %+.4f] |" % (d_shape_arith, lo_shape, hi_shape), "",
-          "These are wider than the cell-level bootstrap intervals the manuscript",
-          "currently prints, which is the point: the cell-level interval understates the",
-          "uncertainty because it treats correlated cells as independent draws.", ""]
+          "These are wider than a cell-level bootstrap, which is the point: the cell-level",
+          "interval understates the uncertainty because it treats correlated cells as",
+          "independent draws. The manuscript quotes the clustered interval throughout.", ""]
 
     with open(f"{OUTDIR}/ladder_statistics.md", "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(L))

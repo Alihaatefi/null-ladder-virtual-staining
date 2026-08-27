@@ -132,11 +132,11 @@ therefore an upper bound, and that is how the manuscript now words it.
 
 Scored twice. The first pass was single-rater assisted scoring; a referee noted this
 was thin given that the same pipeline had produced one documented fabrication
-incident (recorded in RESULT.md). A second rater then scored all 13 independently,
+incident (recorded in the Result section below). A second rater then scored all 13 independently,
 under a deliberately different procedure: extract every comparator first, classify
 each as input-dependent or input-independent, and only then reach a verdict. The
 second rater was not shown the first rater's verdicts. Agreement is reported in
-RESULT.md.
+the Result section below.
 
 ---
 
@@ -144,7 +144,7 @@ RESULT.md.
 
 ## Survey result: null-baseline reporting in label-free stain prediction
 
-Protocol fixed in advance: see PROTOCOL.md. Scored 13 papers, all in scope.
+Protocol fixed in advance: see the Protocol section above. Scored 13 papers, all in scope.
 
 ### Result
 

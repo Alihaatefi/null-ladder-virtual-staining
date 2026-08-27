@@ -12,7 +12,7 @@ noise ceiling. Over 120,924 cells the model reaches 0.891, a blurred silhouette 
 ## Demo
 
 ```bash
-pip install -r requirements.txt   # Python 3.13; PyTorch from the CUDA index
+pip install -r requirements.txt   # Python 3.13
 python demo.py
 ```
 

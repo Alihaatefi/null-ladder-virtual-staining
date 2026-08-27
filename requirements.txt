@@ -1,7 +1,8 @@
-# NSC Differentiation thesis — pinned to the stack the locked results were produced on.
-# IMPORTANT: pandas<3 and scikit-learn<1.7 are REQUIRED (forward-compat breaks documented in
-# PROJECT_STATUS). PyTorch is the CUDA cu124 build for the RTX 4060 Ti — install it separately
-# from the official index (see note at bottom), not from plain PyPI.
+# A Null Ladder for Label-Free Marker Reconstruction
+#
+# Two pins are load-bearing rather than cautious: pandas<3 and scikit-learn<1.7.
+# The frozen per-cell tables in data/ were written by pandas 2, and the linear
+# baselines depend on scikit-learn's pre-1.7 behaviour; newer majors change both.
 
 # --- core scientific stack ---
 numpy>=1.26,<2.1
@@ -19,13 +20,14 @@ matplotlib>=3.7,<3.10
 
 # --- utilities ---
 tqdm>=4.66
-pyyaml>=6.0
 
-# --- deep learning (install the cu124 build separately, NOT from PyPI) ---
-# torch>=2.3   # see note below
-# torchvision  # matched to the torch build
-
-# To install PyTorch with the CUDA 12.4 build (works with the CUDA-13 driver on the 4060 Ti):
-#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
-# Then install the rest with:
-#   pip install -r requirements.txt
+# --- deep learning ---
+# Needed by demo.py and by the analyses that run the model. NOT needed by
+# `python src/null_ladder.py statistics`, which reads the frozen tables only.
+#
+# Install from the official index rather than plain PyPI so the build matches
+# your hardware. The results here were produced with the cu124 build:
+#   pip install torch --index-url https://download.pytorch.org/whl/cu124
+# Without a GPU, the CPU build is enough to run demo.py:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch>=2.3
