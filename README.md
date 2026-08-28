@@ -29,18 +29,20 @@ diff outputs/ladder_stats/ladder_statistics.md results/ladder_statistics.md
 
 The diff is empty: it reproduces the file the paper's `rho = 0.891 [0.877, 0.903]` is
 quoted from. `demo.py` checks the model itself, on the bundled cell.
-With the full images in place, `src/null_ladder.py fidelity` writes the per-cell
-predictions and `src/null_ladder.py ladder` scores every rung; that file is the
-reference implementation. `src/model.py` is the U-Net (3,349,763 parameters), its loss
-and preprocessing; `checkpoints/model_fold{0,1}.pt` the two replicate-swap folds.
+With the full images, `src/null_ladder.py fidelity` writes the per-cell predictions
+and `ladder` scores every rung; it is the reference implementation. `src/model.py` is
+the U-Net (3,349,763 parameters), its loss and preprocessing.
 
 ## Applying the ladder elsewhere
 
-Four rungs need only predictions and targets and transfer unchanged to whole-slide or
-volumetric data: the **constant** predictor, the **population template**, **input
-identity**, and **shuffled pairing** — item *i*'s prediction scored against a different
-item's target, same stratum, matched on size. Two assume segmented objects: the **shape
-prior** (blur sigma 2 px of the Otsu mask) and that matching.
+`score_ladder.py` knows nothing about this dataset or model — give it arrays and it
+returns the rungs: `score_ladder(pred, target, mask, strata=, size=, inp=)`. Run it
+directly for a synthetic demonstration: a predictor seeing internal structure scores
+0.948, one knowing only the outline scores 0.791 — respectable alone, worth +0.119
+against its own shape prior of 0.672 where the first is worth +0.276. Four rungs need only predictions and targets and transfer unchanged to whole-slide or
+volumetric data: **constant**, **population template**, **input identity**, and
+**shuffled pairing** — item *i* scored against a different item's target, same stratum,
+matched on size. Two assume segmented objects: the **shape prior** and that matching.
 
 ## Contents
 
