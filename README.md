@@ -17,7 +17,7 @@ python demo.py
 ```
 
 Runs a frozen fold on `data/sample_cell.npz` and writes `demo_output.png`: brightfield
-in, three predicted maps, the real captures below, the shape-prior null beside them —
+in, three predicted maps, the real captures below and the shape-prior null beside them,
 printing each correlation next to that null.
 
 ## Reproducing
@@ -28,35 +28,33 @@ diff outputs/ladder_stats/ladder_statistics.md results/ladder_statistics.md
 ```
 
 The diff is empty: it reproduces the file the paper's `rho = 0.891 [0.877, 0.903]` is
-quoted from. `demo.py` checks the model itself, on the bundled cell.
-With the full images, `src/null_ladder.py fidelity` writes the per-cell predictions
+quoted from. With the full images, `src/null_ladder.py fidelity` writes the per-cell predictions
 and `ladder` scores every rung; it is the reference implementation. `src/model.py` is
 the U-Net (3,349,763 parameters), its loss and preprocessing.
 
 ## Applying the ladder elsewhere
 
-`score_ladder.py` knows nothing about this dataset or model — give it arrays and it
-returns the rungs: `score_ladder(pred, target, mask, strata=, size=, inp=)`. Run it
-directly for a synthetic demonstration: a predictor seeing internal structure scores
-0.948, one knowing only the outline scores 0.791 — respectable alone, worth +0.119
-against its own shape prior of 0.672 where the first is worth +0.276. Four rungs need only predictions and targets and transfer unchanged to whole-slide or
+`score_ladder.py` knows nothing about this dataset or model: give it arrays and it
+returns the rungs, `score_ladder(pred, target, mask, strata=, size=, inp=)`. Run it
+directly for a demonstration: a predictor seeing internal structure scores 0.948, one
+knowing only the outline 0.791 — respectable alone, worth +0.119 against its own shape
+prior where the first is worth +0.276. Run on another group's released data under their
+metric, both rungs land near zero against 0.688 and 0.565 here (`results/RESULTS.md`):
+a difference of setting, not model quality, since segmented cells share a layout whole
+fields do not. Four rungs need only predictions and targets and transfer unchanged to whole-slide or
 volumetric data: **constant**, **population template**, **input identity**, and
-**shuffled pairing** — item *i* scored against a different item's target, same stratum,
-matched on size. Two assume segmented objects: the **shape prior** and that matching.
+**shuffled pairing** — item *i* scored against a different item's target, same stratum
+and matched on size. Two assume segmented objects: the **shape prior** and that matching.
 
 ## Contents
 
-```
-src/           model.py, null_ladder.py
-checkpoints/   the two replicate-swap folds
-data/          the sample cell, and the per-cell tables each rung uses
-results/       metrics.json, the source of record, and the frozen tables
-docs/          survey.md, the pipeline figure
-```
+`src/` model and ladder · `checkpoints/` the two replicate-swap folds · `data/` the
+sample cell and the per-cell tables each rung uses · `results/` `metrics.json`, the
+source of record, and the frozen tables · `docs/` the survey and the pipeline figure.
 
 [docs/survey.md](docs/survey.md) scores thirteen label-free reconstruction papers
 against a criterion fixed before reading — none reports a null floor. The remaining
 analyses and the baseline and multi-seed checkpoints are in the archival deposit.
-Images are third-party: Zhu et al., *Nature Communications* 12:2614 (2021), figshare
-[doi:10.6084/m9.figshare.13070666](https://doi.org/10.6084/m9.figshare.13070666) under
-an open licence with attribution; linked, not re-hosted. Code is MIT ([LICENSE](LICENSE)).
+Images are third-party: Zhu et al., *Nature Communications* 12:2614 (2021), on figshare
+at [doi:10.6084/m9.figshare.13070666](https://doi.org/10.6084/m9.figshare.13070666);
+linked, not re-hosted. Code is MIT ([LICENSE](LICENSE)).

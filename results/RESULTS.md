@@ -337,3 +337,75 @@ criterion-free checkpoint changes its Pearson by less than half the margin.
 | allch | angular | 11.3724 | 0.0388 | 11.4026 | 11.3286 | 11.3859 |
 | allch | kappa | 0.3293 | 0.0080 | 0.3208 | 0.3304 | 0.3367 |
 | allch | agree | 0.6506 | 0.0006 | 0.6499 | 0.6509 | 0.6509 |
+
+---
+
+## The ladder on another group's published result
+
+Ounkomol et al., Nat. Methods 15:917-920 (2018), on their released data under
+their preprocessing and their metric. Their network is never run.
+
+Their Fig. 1c plots each model's image-wise Pearson r against C_max, a
+theoretical ceiling. It carries no lower reference. This supplies one, computed
+from their own released data (30 train / 20 test z-stacks (Supplementary Table 1)) under their own preprocessing
+(per-image z-score) and their own metric (whole-image Pearson, no mask).
+
+Their network is never run. Every rung below comes from their target images
+alone, which is what makes it checkable by anyone with the download -- and is
+why no reproduction of their model is claimed or needed.
+
+| rung | mean r | median | 10th-90th pct |
+|---|---|---|---|
+| **shuffled pairing** (target i vs target j) | **0.036** | 0.036 | 0.002 to 0.063 |
+| **population template** (leave-one-out) | **0.087** | 0.088 | 0.072 to 0.105 |
+| constant | 0.000 | -- | -- |
+
+8 acquisitions, 56 ordered pairs. 3500001432_100X_20171020_4-Scene-11-P46-F06.czi, 3500001494_100X_20171103_3-Scene-06-P46-F04.czi, 3500001538_100X_20171114_1-Scene-04-P4-E04.czi, 3500001539_100X_20171114_5-Scene-3-P18-E08.czi, 3500001541_100X_20171114_2-Scene-21-P40-F07.czi, 3500001543_10X_20171114_2-Scene-09-P39-F05.czi, 3500001549_100X_20171117_2r-Scene-06-P47-E05.czi, 3500001560_100X_20171120_1r-Scene-03-P8-E04.czi
+
+One bias worth stating. Their own template, had they built one, would have
+come from 30 training z-stacks; ours is a leave-one-out mean over 7. A
+smaller pool leaves each template slightly closer to the volume it is scored
+against, so the rung below is if anything an over-estimate of the floor, not
+an under-estimate.
+
+### What is deliberately absent
+
+**Their r.** The numeric values appear nowhere in the paper or its supplement;
+Fig. 1c is a box plot. Quoting a figure-read number to three decimals beside
+our own would be the practice this paper argues against, so we report the floor
+and leave the comparison to the reader with the figure in front of them.
+
+**Their C_max.** Recomputing it needs the SNR estimate from their acquisition.
+Our attempt from the released volumes alone returned 0.999, which is not
+credible, so we cite their ceiling rather than publish a number we cannot
+stand behind.
+
+### Reading
+
+Both rungs sit near zero: shuffled pairing 0.036, population template
+0.087. On this data the ladder finds no floor to speak of, and the
+result plotted in their Fig. 1c is not inflated by either confound the rungs
+test for. Applied to another group's published work, the instrument returned
+that their number is sound.
+
+That is worth stating plainly, because a protocol that only ever deflates
+results would be a rhetorical device rather than a measurement.
+
+### Why their floor is low and ours is high
+
+The contrast with our own cells is large and it is not a difference in model
+quality. Our ladder floor is 0.688 for the shape prior and 0.565 for the
+population template; theirs is under 0.09 for both. The reason is the setting.
+
+We score segmented single cells: each crop is centred on one cell, so every
+target has its signal in the middle of the frame and any two targets already
+share that layout. Their metric runs over whole fields of view of dense
+colonies, where cells fall wherever they fall, so averaging their targets
+cancels rather than accumulates and two fields share no common geometry.
+
+This is direct external evidence for the premise of this paper. The inflation
+we describe is a property of the segmented-object setting rather than of
+label-free reconstruction in general, and it is now measured on both sides of
+that boundary: 0.688 with segmentation, 0.087 without. A field-of-view study
+needs the ladder less than a single-cell study does, and neither can know which
+it is without scoring it.
