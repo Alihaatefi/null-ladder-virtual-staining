@@ -44,6 +44,16 @@ def prepare(npz_path: str, cfg: Config):
     mask, mask_ok = cell_mask(gray[0], cfg)
     image = np.stack(gray, 0).astype(np.float32)
 
+    # Where the acquired pixels land on the padded canvas. The cell is smaller
+    # than the network input and is reflect-padded to fit, which mirrors a strip
+    # of it across each border; those pixels sit outside the mask and are never
+    # scored, so the figure below crops back to this region rather than showing
+    # a mirrored copy of the cell as though it were a prediction.
+    h, w = mask.shape
+    h, w = min(h, cfg.PAD_SIZE), min(w, cfg.PAD_SIZE)
+    crop = (slice((cfg.PAD_SIZE - h) // 2, (cfg.PAD_SIZE - h) // 2 + h),
+            slice((cfg.PAD_SIZE - w) // 2, (cfg.PAD_SIZE - w) // 2 + w))
+
     image = center_pad(image, cfg.PAD_SIZE, "reflect")
     mask = center_pad(mask, cfg.PAD_SIZE, "constant", constant_value=False)
 
@@ -51,7 +61,8 @@ def prepare(npz_path: str, cfg: Config):
     for c in (1, 2, 3):
         image[c] = robust_normalize(image[c], cfg.NORM_LO_PCT, cfg.NORM_HI_PCT)
 
-    return image, mask.astype(bool), mask_ok, str(z["lineage"]), str(z["time_point"])
+    return (image, mask.astype(bool), mask_ok, str(z["lineage"]),
+            str(z["time_point"]), crop)
 
 
 def pearson_in_mask(a: np.ndarray, b: np.ndarray, mask: np.ndarray) -> float:
@@ -76,7 +87,7 @@ def main() -> None:
     args = ap.parse_args()
 
     cfg = Config()
-    image, mask, mask_ok, lineage, time_point = prepare(args.npz, cfg)
+    image, mask, mask_ok, lineage, time_point, crop = prepare(args.npz, cfg)
     model = load_fold(args.fold, cfg)
 
     with torch.no_grad():
@@ -99,9 +110,12 @@ def main() -> None:
     print("\nOne cell is an illustration, not evidence: the paper's numbers are\n"
           "means over 120,924 cells (see results/RESULTS.md).")
 
-    top = [panel(image[0])] + [panel(pred[i]) for i in range(3)]
-    bot = [panel(prior)] + [panel(real[i]) for i in range(3)]
+    # Scores above used the full padded arrays, as the paper does. Only the
+    # display is cropped, to the acquired region.
+    top = [panel(image[0][crop])] + [panel(pred[i][crop]) for i in range(3)]
+    bot = [panel(prior[crop])] + [panel(real[i][crop]) for i in range(3)]
     grid = np.vstack([np.hstack(top), np.hstack(bot)])
+    cell_h, cell_w = top[0].shape
 
     # Nearest-neighbour upscale: keeps every pixel honest while making the panel
     # large enough to read. Labels go in a margin, never over the data.
@@ -112,14 +126,15 @@ def main() -> None:
     canvas = np.zeros((grid.shape[0] + pad_t, grid.shape[1] + pad_l, 3), np.uint8)
     canvas[pad_t:, pad_l:] = grid
 
-    side = cfg.PAD_SIZE * k
+    side = cell_w * k
     font, sc, col = cv2.FONT_HERSHEY_SIMPLEX, 0.42, (235, 235, 235)
     for j, name in enumerate(("brightfield",) + MARKERS):
         cv2.putText(canvas, name, (pad_l + j * side + 6, 15), font, sc, col, 1, cv2.LINE_AA)
+    row = cell_h * k
     for i, name in enumerate(("predicted", "real")):
-        cv2.putText(canvas, name, (6, pad_t + i * side + side // 2), font, sc, col, 1, cv2.LINE_AA)
+        cv2.putText(canvas, name, (6, pad_t + i * row + row // 2), font, sc, col, 1, cv2.LINE_AA)
     # the bottom-left panel is the null, not a real capture -- say so inside it
-    cv2.putText(canvas, "shape prior (null)", (pad_l + 6, pad_t + side + 18), font, 0.36,
+    cv2.putText(canvas, "shape prior (null)", (pad_l + 6, pad_t + row + 18), font, 0.36,
                 (170, 170, 170), 1, cv2.LINE_AA)
 
     cv2.imwrite(args.out, canvas)
