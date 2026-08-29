@@ -19,8 +19,8 @@ python demo.py
 Runs a frozen fold on `data/sample_cell.npz` and writes `demo_output.png`: brightfield
 in, three predicted maps, the real captures below and the shape-prior null beside them,
 printing each correlation next to that null. Scores use the full padded arrays as the
-paper does; the panels show the acquired region on a flat margin, since the padded
-border is outside the mask and is never scored.
+paper does; the panels show the acquired region, since the reflect-padded border is
+outside the mask and is never scored.
 
 ## Reproducing
 

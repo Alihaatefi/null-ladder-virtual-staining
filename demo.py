@@ -45,10 +45,10 @@ def prepare(npz_path: str, cfg: Config):
     image = np.stack(gray, 0).astype(np.float32)
 
     # Where the acquired pixels land on the padded canvas. The cell is smaller
-    # than the network input, so the padding below fills a strip of each border
-    # with content that is not acquired data; those pixels sit outside the mask
-    # and are never scored, and the figure crops back to this region rather than
-    # presenting them alongside the prediction.
+    # than the network input and is reflect-padded to fit, which mirrors a strip
+    # of it across each border; those pixels sit outside the mask and are never
+    # scored, so the figure crops back to this region rather than showing a
+    # mirrored copy of the cell as though it were a prediction.
     h, w = mask.shape
     h, w = min(h, cfg.PAD_SIZE), min(w, cfg.PAD_SIZE)
     crop = (slice((cfg.PAD_SIZE - h) // 2, (cfg.PAD_SIZE - h) // 2 + h),
