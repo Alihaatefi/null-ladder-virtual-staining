@@ -47,8 +47,16 @@ keywords:
   - noise ceiling
   - neural stem cells
 license: MIT
-version: 1.1.0
-# doi: 10.5281/zenodo.XXXXXXX   # add once the Zenodo release is minted
+version: 1.0.0
+doi: 10.5281/zenodo.24624025
+date-released: '2026-11-28'
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24624025
+    description: This version (v1.0.0), the one the paper uses.
+  - type: doi
+    value: 10.5281/zenodo.24624024
+    description: All versions; resolves to the latest.
 preferred-citation:
   type: article
   title: >-

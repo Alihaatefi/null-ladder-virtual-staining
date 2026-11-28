@@ -1,5 +1,7 @@
 # A Null Ladder for Label-Free Marker Reconstruction
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24624025.svg)](https://doi.org/10.5281/zenodo.24624025)
+
 Code and frozen results for the paper of the same name, *"with Application to Virtual
 Staining of Neural Stem Cells."* A predicted-versus-real correlation is the usual way to report label-free stain
 prediction, and alone it is hard to read: segmented cells are centred and convex, so a
@@ -15,7 +17,7 @@ own cell's mask.
 ## Demo
 
 ```bash
-pip install -r requirements.txt   # Python 3.13
+pip install -r requirements.txt   # Python 3.10-3.12 (tested on 3.12; numpy < 2.1 has no 3.13 build)
 python demo.py
 ```
 
@@ -68,4 +70,5 @@ linked, not re-hosted.
 The code is MIT ([LICENSE](LICENSE)); the trained weights, the per-cell tables and the results are
 CC BY 4.0 ([LICENSE-DATA](LICENSE-DATA)). Please cite the paper and this repository
 ([CITATION.cff](CITATION.cff)): A. Hatefi, M. Vafaiee, H. Azarnoush, *A Null Ladder for Label-Free
-Marker Reconstruction, with Application to Virtual Staining of Neural Stem Cells* (submitted).
+Marker Reconstruction, with Application to Virtual Staining of Neural Stem Cells* (submitted). The version the paper
+uses is archived on Zenodo as v1.0.0, [doi:10.5281/zenodo.24624025](https://doi.org/10.5281/zenodo.24624025).
