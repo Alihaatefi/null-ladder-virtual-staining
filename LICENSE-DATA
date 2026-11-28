@@ -1,0 +1,21 @@
+Data, trained weights and results: Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Copyright (c) 2026 Ali Hatefi, Mohaddeseh Vafaiee, Hamed Azarnoush
+
+The following are licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/):
+  - checkpoints/   the trained model weights (two replicate-swap folds)
+  - data/          the per-cell prediction and ladder tables and the sample cell
+  - results/       the frozen results, statistics and metrics
+  - docs/          the literature survey and the pipeline figure
+
+You may share and adapt this material for any purpose, including commercially, provided you give
+appropriate credit (cite the paper and this repository, see CITATION.cff), provide a link to the
+license, and indicate if changes were made.
+
+The source code (all .py files) is licensed separately under the MIT License (see LICENSE).
+
+Third-party data: the brightfield and fluorescence images from which the predictions and tables were
+derived are those of Zhu et al., "Deep learning-based predictive identification of neural stem cell
+differentiation", Nature Communications 12:2614 (2021), doi:10.1038/s41467-021-22758-0, deposited on
+figshare (doi:10.6084/m9.figshare.13070666). They are linked, not redistributed here; please cite that
+work and respect the license of its deposit when you use the derived tables.

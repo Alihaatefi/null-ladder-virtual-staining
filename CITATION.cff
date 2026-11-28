@@ -14,36 +14,52 @@ authors:
     affiliation: >-
       Department of Biomedical Engineering, Amirkabir University of
       Technology, Tehran, Iran
-  - given-names: Hamed
-    family-names: Azarnoush
-    orcid: 'https://orcid.org/0000-0002-6406-2839'
+  - given-names: Mohaddeseh
+    family-names: Vafaiee
+    email: mvafaiee@aut.ac.ir
+    orcid: 'https://orcid.org/0000-0002-3379-1406'
     affiliation: >-
       Department of Biomedical Engineering, Amirkabir University of
       Technology, Tehran, Iran
-  - given-names: Mohaddeseh
-    family-names: Vafaiee
-    orcid: 'https://orcid.org/0000-0002-3379-1406'
+  - given-names: Hamed
+    family-names: Azarnoush
+    email: Azarnoush@aut.ac.ir
+    orcid: 'https://orcid.org/0000-0002-6406-2839'
     affiliation: >-
       Department of Biomedical Engineering, Amirkabir University of
       Technology, Tehran, Iran
 repository-code: 'https://github.com/Alihaatefi/label-free-marker-reconstruction'
 abstract: >-
-  Reference implementation of the null ladder, a set of predictors
-  carrying no cell-specific information scored under one metric on the
-  same cells and closed at the top by a noise ceiling, so that a
-  reported correlation can be placed on a bounded scale rather than
-  read against an implicit 1.0. Includes the analyses reproducing a
-  case study that reconstructs three lineage-specific fluorescence
-  marker maps (GFAP, Olig2, NeuN) from a single brightfield image of
-  neural stem cells, evaluated across independent biological
-  replicates on 120,924 cells.
+  Reference implementation of the null ladder: reference predictors that
+  carry no cell-specific information, a cell-specificity test that scores
+  a prediction against a size- and stratum-matched other cell with each
+  image inside its own mask, and a noise ceiling, all scored with the
+  same within-cell metric (rho = |r|, the absolute within-mask Pearson
+  correlation) on the same cells. Includes the frozen per-cell tables
+  and results of a case study that reconstructs GFAP, Olig2 and NeuN maps
+  from a single brightfield image of 120,924 neural stem cells under
+  replicate-swap cross-validation.
 keywords:
   - label-free imaging
   - virtual staining
   - null baselines
   - evaluation methodology
-  - stem cell differentiation
-  - image-to-image regression
+  - noise ceiling
+  - neural stem cells
 license: MIT
-version: 1.0.0
-# doi: 10.5281/zenodo.XXXXXXX   # uncomment once the Zenodo release is minted
+version: 1.1.0
+# doi: 10.5281/zenodo.XXXXXXX   # add once the Zenodo release is minted
+preferred-citation:
+  type: article
+  title: >-
+    A Null Ladder for Label-Free Marker Reconstruction, with Application
+    to Virtual Staining of Neural Stem Cells
+  authors:
+    - given-names: Ali
+      family-names: Hatefi
+    - given-names: Mohaddeseh
+      family-names: Vafaiee
+    - given-names: Hamed
+      family-names: Azarnoush
+  year: 2026
+  notes: Manuscript submitted for publication.

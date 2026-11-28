@@ -833,6 +833,16 @@ def _masked_pearson_stack(pred_stack: np.ndarray, real_stack: np.ndarray, mask_s
     return out
 
 
+def _own_masks_pearson_stack(pred_stack: np.ndarray, partner_real_stack: np.ndarray,
+                             mask_stack: np.ndarray, partner_mask_stack: np.ndarray) -> np.ndarray:
+    """Shuffled pairing with each image inside its own cell's mask ("own masks"): the prediction of cell i keeps only the
+    pixels of M_i and the real map of its partner j only those of M_j, each set to zero elsewhere, and the correlation is
+    taken over the union M_i | M_j. Neither map is read outside the cell it belongs to."""
+    p = np.where(mask_stack, pred_stack, 0.0).astype(np.float32)
+    r = np.where(partner_mask_stack, partner_real_stack, 0.0).astype(np.float32)
+    return _masked_pearson_stack(p, r, mask_stack | partner_mask_stack)
+
+
 def _masked_mae_ssim(pred_stack, real_stack, mask_stack, stain_fn, device) -> tuple[np.ndarray, np.ndarray]:
     N = pred_stack.shape[0]
     mae = np.full(N, np.nan, dtype=np.float64)
@@ -1013,14 +1023,16 @@ def run_ladder() -> None:
         template_stack = np.stack([templates[c] for c in meta["class"]])
         template_pearson = _masked_pearson_stack(template_stack, real_own, mask_arr)
 
-        # --- 5. shuffled-pairing null (the decisive control) ---
+        # --- 5. shuffled-pairing null (the decisive control), scored with each image inside its own cell's mask ---
         perms = build_shuffled_pairs(meta, n_perms=6, tol=0.10, seed=SEED)
         shuffled_pearson_perms = []
         for p_idx, partner_idx in enumerate(perms):
-            real_shuffled = real_own[partner_idx]
-            shuffled_pearson_perms.append(_masked_pearson_stack(pred_own, real_shuffled, mask_arr))
+            shuffled_pearson_perms.append(
+                _own_masks_pearson_stack(pred_own, real_own[partner_idx], mask_arr, mask_arr[partner_idx]))
         shuffled_main = shuffled_pearson_perms[0]
         shuffled_extra = np.stack(shuffled_pearson_perms[1:])  # [5, N]
+        # the same partners with both maps inside M_i, kept to compare the scoring regions
+        shuffled_mask_i = _masked_pearson_stack(pred_own, real_own[perms[0]], mask_arr)
 
         # positivity / central-fraction shuffled null: pred_own (from the fidelity analysis) vs shuffled
         # partner's real_own -- partner drawn from the SAME (class,time_label) stratum
@@ -1039,6 +1051,7 @@ def run_ladder() -> None:
         fold_df["pearson_own_matched"] = matched_pearson
         fold_df["pearson_own_shuffled"] = shuffled_main
         fold_df["pearson_own_shuffled_std"] = shuffled_extra.std(axis=0)
+        fold_df["pearson_own_shuffled_mask_i"] = shuffled_mask_i
         fold_df["pearson_const"] = const_pearson
         fold_df["mae_const"] = const_mae
         fold_df["ssim_const"] = const_ssim
@@ -1067,8 +1080,13 @@ def run_ladder() -> None:
     all_df.to_pickle(percell_path)
     print(f"\n[ladder] wrote {percell_path} ({len(all_df):,} cells)")
 
-    matched = np.concatenate(all_matched)
-    shuffled = np.concatenate(all_shuffled)
+    # The score of a cell is rho = |r|, the absolute within-mask Pearson correlation, taken per cell before any average.
+    # The per-cell table written above keeps the signed r; every summary below reads the absolute values.
+    score_cols = [c for c in all_df.columns if c.startswith("pearson_") and not c.endswith("_std")]
+    all_df = all_df.copy()
+    all_df[score_cols] = all_df[score_cols].abs()
+    matched = np.abs(np.concatenate(all_matched))
+    shuffled = np.abs(np.concatenate(all_shuffled))
     pos_pred_all = np.concatenate(all_pos_pred)
     pos_shuf_real_all = np.concatenate(all_pos_shuffled_real)
 
@@ -1090,11 +1108,10 @@ def run_ladder() -> None:
     else:
         print(f"  Delta_specific > 0.10: {'YES' if delta_val > 0.10 else 'NO (between 0.02 and 0.10 -- borderline, report as-is)'}")
 
-    print("\n[ladder] === MASK CONSISTENCY CHECK (shuffled-pairing null, own-marker Pearson) ===")
-    print("  matched   = _masked_pearson_stack(pred_own,       real_own,          mask_arr)  -> pearson(pred_i, real_i) within mask_i")
-    print("  shuffled  = _masked_pearson_stack(pred_own,       real_own[partner], mask_arr)  -> pearson(pred_i, real_j) within mask_i")
-    print("  The third argument to _masked_pearson_stack is mask_arr in BOTH calls (unpermuted, indexed by i, never mask_arr[partner_idx]).")
-    print("  Confirmed by source inspection (null_ladder.py lines ~306 and ~335): shuffled branch uses mask_i, not mask_j.")
+    print("\n[ladder] === SCORING REGIONS (shuffled-pairing null, own-marker score rho = |r|) ===")
+    print("  matched  : pearson(pred_i, real_i) within M_i")
+    print("  shuffled : pearson(pred_i zeroed outside M_i, real_j zeroed outside M_j) over M_i | M_j  (own masks)")
+    print("  pearson_own_shuffled_mask_i keeps the same partners with both maps inside M_i, for comparison.")
 
     strata_all = (all_df["class"].astype(str) + "_" + all_df["time_label"].astype(str)).values
     pos_report = four_number_report(
@@ -1129,10 +1146,9 @@ def run_ladder() -> None:
             "per_class": per_class_delta,
         },
         "ladder_means": bar_means,
-        "mask_consistency_check": (
-            "shuffled branch of _masked_pearson_stack called with mask_arr (unpermuted, indexed "
-            "by i) in both the matched and shuffled calls -- confirmed shuffled = pearson(pred_i, "
-            "real_j) within mask_i, not mask_j."
+        "scoring": (
+            "rho = |r| per cell, then averaged. Shuffled pairing in own masks: pred_i zeroed outside M_i, real_j "
+            "zeroed outside M_j, correlated over M_i | M_j (pearson_own_shuffled_mask_i: both maps inside M_i)."
         ),
         "positivity_null_stratum_report": pos_report,
         "central_fraction_null_stratum_report": cf_report,
@@ -1203,7 +1219,7 @@ outputs/paper_recon/.
 
 Output -> outputs/ladder_stats/ladder_statistics.{csv,md}
 
-Run from repo root:  python scripts/ladder_statistics.py
+Run from repo root:  python src/null_ladder.py statistics
 """
 sys.path.insert(0, ".")
 
@@ -1213,11 +1229,13 @@ N_BOOT = 2000
 
 RUNGS = [
     ("model", "pearson_own_matched"),
-    ("shuffled", "pearson_own_shuffled"),
-    ("population-template", "pearson_population_template"),
-    ("mask-prior", "pearson_mask_prior"),
-    ("BF-identity", "pearson_bf_identity"),
+    ("shape prior", "pearson_mask_prior"),
+    ("population template", "pearson_population_template"),
+    ("shuffled pairing (own masks)", "pearson_own_shuffled"),
+    ("brightfield identity", "pearson_bf_identity"),
+    ("constant", "pearson_const"),
 ]
+LINEAGE = {"a": "astrocytes", "n": "neurons", "o": "oligodendrocytes"}
 
 
 def fisher_mean(r):
@@ -1242,8 +1260,20 @@ def clustered_bootstrap(df, value_fn, n_boot=N_BOOT, seed=SEED):
     return float(np.percentile(out, 2.5)), float(np.percentile(out, 97.5))
 
 
+def _spread(v):
+    """mean, SD, median, Q1, Q3 over cells (NaN dropped)."""
+    v = np.asarray(v, dtype=np.float64)
+    v = v[np.isfinite(v)]
+    return (float(v.mean()), float(v.std(ddof=1)), float(np.median(v)),
+            float(np.percentile(v, 25)), float(np.percentile(v, 75)))
+
+
 def run_statistics():
-    d = pd.read_pickle(SRC)
+    signed = pd.read_pickle(SRC)
+    # the score of a cell is rho = |r|, taken per cell before any average; the table stores the signed r
+    d = signed.copy()
+    score_cols = [c for c in d.columns if c.startswith("pearson_") and not c.endswith("_std")]
+    d[score_cols] = d[score_cols].abs()
     d["_stratum"] = (d["sample"].astype(str) + "|" + d["class"].astype(str)
                      + "|" + d["time_label"].astype(str))
     n_strata = d["_stratum"].nunique()
@@ -1251,81 +1281,73 @@ def run_statistics():
 
     rows = []
     for name, col in RUNGS:
-        v = d[col].values
-        rows.append({"rung": name,
-                     "arithmetic": float(np.nanmean(v)),
-                     "fisher_z": fisher_mean(v),
-                     "median": float(np.nanmedian(v))})
+        mean, sd, med, q1, q3 = _spread(d[col].values)
+        sv = signed[col].values
+        rows.append({"rung": name, "mean": mean, "sd": sd, "median": med, "q1": q1, "q3": q3,
+                     "fisher_z": fisher_mean(d[col].values), "signed_mean": float(np.nanmean(sv)),
+                     "neg_frac": float(np.mean(sv[np.isfinite(sv)] < 0))})
     tab = pd.DataFrame(rows)
-    tab["diff"] = tab["fisher_z"] - tab["arithmetic"]
 
-    # --- gaps, both conventions ---
-    m, s = d["pearson_own_matched"].values, d["pearson_own_shuffled"].values
-    p = d["pearson_mask_prior"].values
-    d_spec_arith = float(np.nanmean(m) - np.nanmean(s))
-    d_spec_fish = fisher_mean(m) - fisher_mean(s)
-    d_shape_arith = float(np.nanmean(m) - np.nanmean(p))
-    d_shape_fish = fisher_mean(m) - fisher_mean(p)
+    m, s, p = (d[c].values for c in ("pearson_own_matched", "pearson_own_shuffled", "pearson_mask_prior"))
+    s_i = d["pearson_own_shuffled_mask_i"].values
+    gaps = {"Delta_shape (model - shape prior)": (m, p), "Delta_spec (model - shuffled, own masks)": (m, s)}
 
-    # --- paired, per cell ---
-    ok = np.isfinite(m) & np.isfinite(s)
-    paired = m[ok] - s[ok]
-    frac_win = float((paired > 0).mean())
-    ok2 = np.isfinite(m) & np.isfinite(p)
-    frac_win_shape = float((m[ok2] - p[ok2] > 0).mean())
-
-    # --- clustered bootstrap on the two gaps ---
     print("clustered bootstrap over %d strata, %d resamples ..." % (n_strata, N_BOOT), flush=True)
-    lo_spec, hi_spec = clustered_bootstrap(
-        d, lambda x: float(np.nanmean(x["pearson_own_matched"]) - np.nanmean(x["pearson_own_shuffled"])))
-    lo_shape, hi_shape = clustered_bootstrap(
-        d, lambda x: float(np.nanmean(x["pearson_own_matched"]) - np.nanmean(x["pearson_mask_prior"])))
     lo_rho, hi_rho = clustered_bootstrap(d, lambda x: float(np.nanmean(x["pearson_own_matched"])))
+    ci = {
+        "Delta_shape (model - shape prior)": clustered_bootstrap(
+            d, lambda x: float(np.nanmean(x["pearson_own_matched"]) - np.nanmean(x["pearson_mask_prior"]))),
+        "Delta_spec (model - shuffled, own masks)": clustered_bootstrap(
+            d, lambda x: float(np.nanmean(x["pearson_own_matched"]) - np.nanmean(x["pearson_own_shuffled"]))),
+    }
 
     os.makedirs(OUTDIR, exist_ok=True)
     tab.to_csv(f"{OUTDIR}/ladder_statistics.csv", index=False)
 
     L = ["# Statistical treatment of the ladder", "",
          f"n = {len(d):,} cells in {n_strata} strata (replicate x lineage x time point).",
-         "Computed from the frozen per-cell table; no inference.", "",
-         "## 1. Averaging convention: arithmetic vs Fisher z", "",
-         "| rung | arithmetic mean | Fisher-z mean | median | z - arithmetic |",
-         "|---|---|---|---|---|"]
+         "Computed from the frozen per-cell table; no inference. The score of a cell is rho = |r|, the absolute",
+         "within-mask Pearson correlation, taken per cell before any average; the table keeps the signed r.", "",
+         "## 1. The ladder over all cells", "",
+         "| rung | mean | SD | median [Q1, Q3] | Fisher-z mean | signed mean | cells with r < 0 |",
+         "|---|---|---|---|---|---|---|"]
     for _, r in tab.iterrows():
-        L.append("| %s | %.4f | %.4f | %.4f | %+.4f |"
-                 % (r["rung"], r["arithmetic"], r["fisher_z"], r["median"], r["diff"]))
-    L += ["", "| gap | arithmetic | Fisher z |", "|---|---|---|",
-          "| Delta_spec | %+.4f | %+.4f |" % (d_spec_arith, d_spec_fish),
-          "| Delta_shape | %+.4f | %+.4f |" % (d_shape_arith, d_shape_fish), ""]
+        L.append("| %s | %.4f | %.4f | %.4f [%.4f, %.4f] | %.4f | %+.4f | %.1f%% |"
+                 % (r["rung"], r["mean"], r["sd"], r["median"], r["q1"], r["q3"], r["fisher_z"], r["signed_mean"],
+                    100 * r["neg_frac"]))
+    L += ["", "The constant predictor has zero variance, so its r is undefined and is set to 0.", "",
+          "## 2. By lineage (mean +- SD; median [Q1, Q3])", "",
+          "| rung | " + " | ".join(LINEAGE.values()) + " |", "|---|" + "---|" * len(LINEAGE)]
+    for name, col in RUNGS[:-1]:
+        cells = []
+        for k in LINEAGE:
+            mean, sd, med, q1, q3 = _spread(d.loc[d["class"] == k, col].values)
+            cells.append("%.3f +- %.3f; %.3f [%.3f, %.3f]" % (mean, sd, med, q1, q3))
+        L.append(f"| {name} | " + " | ".join(cells) + " |")
 
-    biggest = tab["diff"].abs().max()
-    L += [f"Largest disagreement between the two conventions on any rung: {biggest:.4f}.", ""]
-    if abs(d_spec_fish - d_spec_arith) < 0.02 and abs(d_shape_fish - d_shape_arith) < 0.02:
-        L += ["Both gaps agree to within 0.02 under the two conventions, so the reported",
-              "values are not an artefact of averaging r rather than z.", ""]
-    else:
-        L += ["**The conventions disagree materially.** The gaps should be reported in",
-              "Fisher z, or both, since the arithmetic values are convention-dependent.", ""]
+    L += ["", "## 3. The two gaps", "",
+          "The gap to the most demanding floor, the shape prior, leads; the gap to the shuffled pairing asks a",
+          "different question, whether a prediction belongs to its own cell.", "",
+          "| gap | mean | Fisher z | clustered 95% CI | cells where the model is higher | median paired difference [IQR] |",
+          "|---|---|---|---|---|---|"]
+    for name, (a, b) in gaps.items():
+        ok = np.isfinite(a) & np.isfinite(b)
+        diff = a[ok] - b[ok]
+        lo, hi = ci[name]
+        L.append("| %s | %+.4f | %+.4f | [%+.4f, %+.4f] | %.1f%% | %+.4f [%+.4f, %+.4f] |"
+                 % (name, float(np.nanmean(a) - np.nanmean(b)), fisher_mean(a) - fisher_mean(b), lo, hi,
+                    100 * float((diff > 0).mean()), np.median(diff), np.percentile(diff, 25), np.percentile(diff, 75)))
 
-    L += ["## 2. Paired per-cell evidence", "",
-          f"- matched beats its own shuffled partner in **{frac_win:.1%}** of cells",
-          f"- matched beats the shape prior in **{frac_win_shape:.1%}** of cells",
-          f"- paired difference (matched - shuffled): mean {paired.mean():+.4f}, "
-          f"median {np.median(paired):+.4f}, IQR [{np.percentile(paired,25):+.4f}, "
-          f"{np.percentile(paired,75):+.4f}]", "",
-          "A difference of means cannot show this: the gap holds cell by cell, not only",
-          "on average.", "",
-          "## 3. Clustered uncertainty", "",
-          "Resampling the 18 strata with replacement, rather than the cells, respects the",
-          "dependence the manuscript itself describes (sibling cells from one dish are",
-          "near-duplicates). 95% intervals:", "",
+    L += ["", "## 4. Scoring region of the shuffled pairing", "",
+          "| region | shuffled mean | Delta_spec |", "|---|---|---|",
+          "| own masks (used): pred_i inside M_i, real_j inside M_j, over the union of the two masks | %.4f | %+.4f |"
+          % (float(np.nanmean(s)), float(np.nanmean(m) - np.nanmean(s))),
+          "| both maps inside M_i | %.4f | %+.4f |" % (float(np.nanmean(s_i)), float(np.nanmean(m) - np.nanmean(s_i))), "",
+          "## 5. Clustered uncertainty", "",
+          "Resampling the 18 strata with replacement, rather than the cells, respects the dependence between",
+          "sibling cells of one dish. 95% interval of the own-marker score:", "",
           "| quantity | point | clustered 95% CI |", "|---|---|---|",
-          "| own-marker rho | %.4f | [%.4f, %.4f] |" % (float(np.nanmean(m)), lo_rho, hi_rho),
-          "| Delta_spec | %+.4f | [%+.4f, %+.4f] |" % (d_spec_arith, lo_spec, hi_spec),
-          "| Delta_shape | %+.4f | [%+.4f, %+.4f] |" % (d_shape_arith, lo_shape, hi_shape), "",
-          "These are wider than a cell-level bootstrap, which is the point: the cell-level",
-          "interval understates the uncertainty because it treats correlated cells as",
-          "independent draws. The manuscript quotes the clustered interval throughout.", ""]
+          "| own-marker rho | %.4f | [%.4f, %.4f] |" % (float(np.nanmean(m)), lo_rho, hi_rho), ""]
 
     with open(f"{OUTDIR}/ladder_statistics.md", "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(L))

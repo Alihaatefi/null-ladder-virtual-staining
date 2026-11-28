@@ -13,9 +13,14 @@ The rungs, in the order they are meant to be read:
     shape prior          a Gaussian blur of the mask -- knows the outline, nothing else
     population template  the mean target over all items, applied to every item
     shuffled pairing     item i's prediction scored against a DIFFERENT item's target,
-                         drawn from the same stratum and matched on size
+                         drawn from the same stratum and matched on size, each kept
+                         inside its own item's mask (zero elsewhere) and correlated
+                         over the union of the two masks ("own masks")
     constant             a flat prediction; zero variance, so its correlation is
                          undefined and reported as 0 by convention
+
+Every rung is scored with rho = |r|, the absolute within-mask Pearson correlation,
+taken item by item before the mean.
 
 Two of these -- input identity and the shape prior -- are derived from the input, so
 they are not "uninformed" in the strict sense. They are model-free: no parameters
@@ -110,7 +115,7 @@ def score_ladder(pred: np.ndarray, target: np.ndarray, mask: np.ndarray,
                    sensitivity to this -- it is a free parameter and the rung moves
                    with it.
 
-    Returns a dict of rung name -> mean correlation over items.
+    Returns a dict of rung name -> mean of |r| over items.
     """
     pred, target = np.asarray(pred), np.asarray(target)
     mask = np.asarray(mask).astype(bool)
@@ -120,28 +125,32 @@ def score_ladder(pred: np.ndarray, target: np.ndarray, mask: np.ndarray,
     if size is None:
         size = mask.reshape(n, -1).sum(axis=1).astype(np.float64)
 
+    def mean_abs(r: np.ndarray) -> float:           # rho = |r| per item, then the mean
+        return float(np.nanmean(np.abs(r)))
+
     rungs: dict[str, float] = {}
-    rungs["model"] = float(np.nanmean(masked_pearson(pred, target, mask)))
+    rungs["model"] = mean_abs(masked_pearson(pred, target, mask))
 
     if inp is not None:
-        rungs["input identity"] = float(
-            np.nanmean(masked_pearson(np.asarray(inp), target, mask)))
+        rungs["input identity"] = mean_abs(masked_pearson(np.asarray(inp), target, mask))
 
     if gaussian_filter is not None:
         blur = np.stack([gaussian_filter(mask[i].astype(np.float32), sigma=sigma)
                          for i in range(n)])
-        rungs["shape prior"] = float(np.nanmean(masked_pearson(blur, target, mask)))
+        rungs["shape prior"] = mean_abs(masked_pearson(blur, target, mask))
 
     template = np.repeat(target.mean(axis=0, keepdims=True), n, axis=0)
-    rungs["population template"] = float(
-        np.nanmean(masked_pearson(template, target, mask)))
+    rungs["population template"] = mean_abs(masked_pearson(template, target, mask))
 
     partner = matched_partners(strata, size, seed=seed)
     ok = partner >= 0
     if ok.any():
+        mi, mj = mask[ok], mask[partner[ok]]
+        p = np.where(mi, pred[ok], 0.0)                  # each image inside its own item's mask
+        t = np.where(mj, target[partner[ok]], 0.0)
         r = np.full(n, np.nan)
-        r[ok] = masked_pearson(pred[ok], target[partner[ok]], mask[ok])
-        rungs["shuffled pairing"] = float(np.nanmean(r))
+        r[ok] = masked_pearson(p, t, mi | mj)            # over the union of the two masks
+        rungs["shuffled pairing"] = mean_abs(r)
 
     rungs["constant"] = 0.0                      # zero variance; undefined, by convention 0
     return rungs

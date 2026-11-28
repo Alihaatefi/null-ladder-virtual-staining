@@ -6,6 +6,9 @@ prediction, and alone it is hard to read: segmented cells are centred and convex
 generic blob already scores well. The **null ladder** is a set of predictors carrying no
 cell-specific information, scored under one metric on the same cells and closed by a
 noise ceiling. Over 120,924 cells the model reaches 0.891, a blurred silhouette 0.688.
+Every score is rho = |r|, the absolute within-mask Pearson correlation of a cell, taken
+cell by cell before any average, and the shuffled pairing scores each image inside its
+own cell's mask.
 
 ![pipeline](docs/pipeline.png)
 
@@ -39,7 +42,7 @@ returns the rungs, `score_ladder(pred, target, mask, strata=, size=, inp=)`. Run
 directly for a demonstration: a predictor seeing internal structure scores 0.948, one
 knowing only the outline 0.791 — respectable alone, worth +0.119 against its own shape
 prior where the first is worth +0.276. Run on another group's released data under their
-metric, both rungs land near zero against 0.688 and 0.565 here (`results/RESULTS.md`):
+metric, both rungs land near zero against 0.688 and 0.572 here (`results/RESULTS.md`):
 a difference of setting, not model quality, since segmented cells share a layout whole
 fields do not. Four rungs need only predictions and targets and transfer unchanged to whole-slide or
 volumetric data: **constant**, **population template**, **input identity**, and
@@ -57,4 +60,11 @@ against a criterion fixed before reading — none reports a null floor. The rema
 analyses and the baseline and multi-seed checkpoints are in the archival deposit.
 Images are third-party: Zhu et al., *Nature Communications* 12:2614 (2021), on figshare
 at [doi:10.6084/m9.figshare.13070666](https://doi.org/10.6084/m9.figshare.13070666);
-linked, not re-hosted. Code is MIT ([LICENSE](LICENSE)).
+linked, not re-hosted.
+
+## License and citation
+
+The code is MIT ([LICENSE](LICENSE)); the trained weights, the per-cell tables and the results are
+CC BY 4.0 ([LICENSE-DATA](LICENSE-DATA)). Please cite the paper and this repository
+([CITATION.cff](CITATION.cff)): A. Hatefi, M. Vafaiee, H. Azarnoush, *A Null Ladder for Label-Free
+Marker Reconstruction, with Application to Virtual Staining of Neural Stem Cells* (submitted).

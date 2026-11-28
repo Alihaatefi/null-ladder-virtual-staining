@@ -92,8 +92,8 @@ def main() -> None:
 
     print(f"\n{'marker':<8}{'model':>9}{'shape prior':>14}{'gain':>8}")
     for i, name in enumerate(MARKERS):
-        rho = pearson_in_mask(pred[i], real[i], mask)
-        rho_prior = pearson_in_mask(prior, real[i], mask)
+        rho = abs(pearson_in_mask(pred[i], real[i], mask))          # rho = |r|, as in the paper
+        rho_prior = abs(pearson_in_mask(prior, real[i], mask))
         print(f"{name:<8}{rho:>9.3f}{rho_prior:>14.3f}{rho - rho_prior:>+8.3f}")
 
     print("\nOne cell is an illustration, not evidence: the paper's numbers are\n"
