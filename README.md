@@ -57,7 +57,8 @@ source of record, and the frozen tables · `docs/` the survey and the pipeline f
 
 [docs/survey.md](docs/survey.md) scores thirteen label-free reconstruction papers
 against a criterion fixed before reading — none reports a null floor. The remaining
-analyses and the baseline and multi-seed checkpoints are in the archival deposit.
+analyses of the paper (learned baselines, multi-seed runs, temporal transfer and the independent
+experiments) and their checkpoints are available from the corresponding author on reasonable request.
 Images are third-party: Zhu et al., *Nature Communications* 12:2614 (2021), on figshare
 at [doi:10.6084/m9.figshare.13070666](https://doi.org/10.6084/m9.figshare.13070666);
 linked, not re-hosted.

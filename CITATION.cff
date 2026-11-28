@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 title: >-
-  label-free-marker-reconstruction: a null ladder for label-free
-  marker reconstruction
+  null-ladder-virtual-staining: a null ladder for label-free marker
+  reconstruction and virtual staining
 message: >-
   If you use this software or the null ladder it implements, please
   cite both the software and the paper below.
@@ -28,7 +28,7 @@ authors:
     affiliation: >-
       Department of Biomedical Engineering, Amirkabir University of
       Technology, Tehran, Iran
-repository-code: 'https://github.com/Alihaatefi/label-free-marker-reconstruction'
+repository-code: 'https://github.com/Alihaatefi/null-ladder-virtual-staining'
 abstract: >-
   Reference implementation of the null ladder: reference predictors that
   carry no cell-specific information, a cell-specificity test that scores
