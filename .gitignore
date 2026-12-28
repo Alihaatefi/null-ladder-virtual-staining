@@ -22,7 +22,12 @@ outputs/
 demo_output.png
 cache/
 *.log
+trained/
+
+# The 30 extra weight files are a separate download (weights/README.md).
+weights/*.pt
 
 # The dataset is Zhu et al.'s and is linked, not redistributed; sample_cell.npz
 # is the one illustrative cell.
 data/*.ome.bmp
+data/*/*.ome.bmp

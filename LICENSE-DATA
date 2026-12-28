@@ -4,7 +4,8 @@ Copyright (c) 2026 Ali Hatefi, Mohaddeseh Vafaiee, Hamed Azarnoush
 
 The following are licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/):
   - checkpoints/   the trained model weights (two replicate-swap folds)
-  - data/          the per-cell prediction and ladder tables and the sample cell
+  - weights/       the list and checksums of the other weights (the files are a separate record)
+  - data/          the per-cell tables and the sample cell
   - results/       the frozen results, statistics and metrics
   - docs/          the literature survey and the pipeline figure
 

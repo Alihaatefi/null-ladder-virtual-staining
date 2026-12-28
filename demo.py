@@ -36,7 +36,7 @@ def load_fold(fold: int, cfg: Config) -> StemCellNet:
 
 
 def prepare(npz_path: str, cfg: Config):
-    """Apply the paper's validation preprocessing: pad, z-score BF, robust-normalise."""
+    """Apply the paper's validation preprocessing: pad, z-score BF, robust-normalize."""
     z = np.load(npz_path, allow_pickle=True)
     planes = [z["brightfield"], z["gfap"], z["olig2"], z["neun"]]
     gray = [p if p.ndim == 2 else cv2.cvtColor(p, cv2.COLOR_BGR2GRAY) for p in planes]
@@ -103,7 +103,7 @@ def main() -> None:
     bot = [panel(prior)] + [panel(real[i]) for i in range(3)]
     grid = np.vstack([np.hstack(top), np.hstack(bot)])
 
-    # Nearest-neighbour upscale: keeps every pixel honest while making the panel
+    # Nearest-neighbor upscale: keeps every pixel honest while making the panel
     # large enough to read. Labels go in a margin, never over the data.
     k = 4
     grid = cv2.resize(grid, None, fx=k, fy=k, interpolation=cv2.INTER_NEAREST)

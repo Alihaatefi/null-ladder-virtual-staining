@@ -193,7 +193,7 @@ def _demo() -> None:
         r = np.sqrt((yy - cy) ** 2 + (xx - cx) ** 2)
         m = r < rad
 
-        # Real markers are brightest near the centre of the cell and fade outward.
+        # Real markers are brightest near the center of the cell and fade outward.
         # That radial trend is what a smooth blob can imitate without knowing
         # anything about this particular cell -- it is the whole problem. On top of
         # it sits cell-specific structure, which is the part worth predicting.

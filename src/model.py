@@ -81,13 +81,13 @@ class Config:
     CLASS_NAMES: tuple[str, ...] = (
         "Astrocyte", "Neuron", "Oligodendrocyte"
     )
-    # Display colours for marker composites — used only in visualize.py, never in training
+    # Display colors for marker composites — used only in visualize.py, never in training
     MARKER_COLORS: tuple[str, ...] = ("green", "yellow", "red")  # GFAP, Olig2, NeuN
 
     # --- Image ---
     PAD_SIZE: int = 64  # center-pad target for both H and W
 
-    # --- Marker channel normalisation percentiles (used in transforms.py) ---
+    # --- Marker channel normalization percentiles (used in transforms.py) ---
     NORM_LO_PCT: float = 1.0
     NORM_HI_PCT: float = 99.0
 
@@ -111,7 +111,7 @@ class Config:
     # --- U-Net architecture ---
     BASE_CH: int = 32  # base channel width; encoder doubles at each stage
 
-    # --- Training (self-supervised virtual staining, all cells) ---
+    # --- Training ---
     LR: float = 1e-3
     EPOCHS: int = 50
     PATIENCE: int = 10  # early-stopping patience in epochs
@@ -227,10 +227,10 @@ def center_pad(
 ) -> np.ndarray:
     """Resize a (H, W) or (C, H, W) array so both spatial dims equal `target`.
 
-    When a dimension is smaller than target: symmetric padding (off-centre by
+    When a dimension is smaller than target: symmetric padding (off-center by
     1 px when the amount is odd).
-    When a dimension is larger than target: centre-crop, keeping the cell (which
-    is always centred) intact.  This can happen for a small fraction of images
+    When a dimension is larger than target: center-crop, keeping the cell (which
+    is always centered) intact.  This can happen for a small fraction of images
     whose native height exceeds the pad target.
 
     Args:
@@ -246,7 +246,7 @@ def center_pad(
     else:
         raise ValueError(f"Expected 2-D or 3-D array, got shape {arr.shape}")
 
-    # --- centre-crop oversized axes first ---
+    # --- center-crop oversized axes first ---
     if h > target:
         crop_start = (h - target) // 2
         arr = arr[crop_start: crop_start + target] if arr.ndim == 2 \
@@ -354,7 +354,7 @@ class TrainTransform:
         self._hi  = hi
         self._rng = random.Random(seed)
         # raw_bf=True skips the per-image BF z-score (the ablations anti-confound ablation).
-        # Default False preserves the exact production behaviour.
+        # Default False preserves the exact production behavior.
         self._raw_bf = raw_bf
 
     def __call__(self, sample: dict) -> dict:
@@ -365,7 +365,7 @@ class TrainTransform:
         image = center_pad(image, self._pad, "reflect")
         mask  = center_pad(mask,  self._pad, "constant", constant_value=False)
 
-        # 2–3. Normalise (strictly separate per channel role)
+        # 2–3. Normalize (strictly separate per channel role)
         if not self._raw_bf:
             image[0] = standardize_bf(image[0])
         for c in (1, 2, 3):
@@ -436,7 +436,7 @@ class ValTransform:
         self._lo  = lo
         self._hi  = hi
         # raw_bf=True skips the per-image BF z-score (the ablations anti-confound ablation).
-        # Default False preserves the exact production behaviour.
+        # Default False preserves the exact production behavior.
         self._raw_bf = raw_bf
 
     def __call__(self, sample: dict) -> dict:
@@ -465,7 +465,7 @@ class ValTransform:
 # ---------------------------------------------------------------------------
 
 def _gaussian_window(size: int = 11, sigma: float = 1.5) -> torch.Tensor:
-    """Return a normalised [size, size] Gaussian kernel."""
+    """Return a normalized [size, size] Gaussian kernel."""
     coords = torch.arange(size, dtype=torch.float32) - size // 2
     g = torch.exp(-(coords ** 2) / (2.0 * sigma ** 2))
     g /= g.sum()
@@ -483,7 +483,7 @@ class StainingLoss(nn.Module):
     mask:         [B, 1, H, W] bool  (Otsu foreground)
 
     Soft weight map: foreground pixels = 1.0, background = bg_weight (never zero).
-    Normalised so spatial weights sum to 1 per image; degenerate masks (< 10 px)
+    Normalized so spatial weights sum to 1 per image; degenerate masks (< 10 px)
     fall back to uniform without NaN.
 
     SSIM is computed via a hand-rolled Gaussian-windowed convolution; no
@@ -510,7 +510,7 @@ class StainingLoss(nn.Module):
     # ------------------------------------------------------------------
 
     def _soft_weight(self, mask: torch.Tensor) -> torch.Tensor:
-        """Build a normalised soft weight map from a bool foreground mask.
+        """Build a normalized soft weight map from a bool foreground mask.
 
         mask: [B, 1, H, W] bool
         Returns [B, 1, H, W] float32; each image's spatial weights sum to 1.
@@ -557,7 +557,7 @@ class StainingLoss(nn.Module):
         """Soft-weighted Pearson correlation per (batch, channel).
 
         x, y: [B, C, H, W]
-        w:    [B, 1, H, W] normalised weights (sum to 1)
+        w:    [B, 1, H, W] normalized weights (sum to 1)
         Returns [B, C] in [-1, 1].
         """
         mu_x = (w * x).sum((-2, -1), keepdim=True)   # [B, C, 1, 1]
@@ -721,6 +721,16 @@ class StemCellNet(nn.Module):
             p.requires_grad_(True)
 
 
+def load_weights(model: StemCellNet, state: dict) -> None:
+    """Load a trained state dict, leaving out weights this network does not have.
+
+    The checkpoints were written by a training build with auxiliary heads that took no part
+    in the reconstruction. A weight of this network that is missing is still an error.
+    """
+    wanted = model.state_dict().keys()
+    model.load_state_dict({k: v for k, v in state.items() if k in wanted}, strict=True)
+
+
 # ------------------------------------------------------------------------
 # from dataset.py
 # ------------------------------------------------------------------------
@@ -772,14 +782,14 @@ def cell_mask(gray: np.ndarray, cfg: Config) -> tuple[np.ndarray, bool]:
        body and the bright halo ring produce high deviation.
     3. Half-Otsu threshold: compute Otsu on the deviation image to find the
        natural high-contrast cut, then apply max(3.0, 0.5*otsu_val) so that
-       weak-deviation cytoplasm (nearly same grey as background) is included.
+       weak-deviation cytoplasm (nearly same gray as background) is included.
        Floor at 3 prevents thresholding at zero on near-uniform images.
     4. Morphological close (5x5 ellipse, 2 iterations) to bridge the wider
        gaps in the broken halo ring BEFORE fill_holes.
     5. binary_fill_holes: fill the interior of the now-closed ring so the full
        soma (including low-contrast cytoplasm) becomes foreground.
     6. connectedComponentsWithStats: keep the component whose centroid is
-       nearest the image centre (centre-biased; robust to gaps at centre pixel).
+       nearest the image center (center-biased; robust to gaps at center pixel).
     7. Dilate by 1 px to recover cell-edge pixels trimmed by earlier steps.
 
     mask_ok is False when:
@@ -813,7 +823,7 @@ def cell_mask(gray: np.ndarray, cfg: Config) -> tuple[np.ndarray, bool]:
     # 5. Fill holes inside any closed ring (captures cell body within halo)
     binary = _fill_holes(binary.astype(bool)).astype(np.uint8) * 255
 
-    # 6. Keep component nearest image centre
+    # 6. Keep component nearest image center
     n, labels, stats, centroids = cv2.connectedComponentsWithStats(binary)
     if n == 1:  # only background — return empty mask
         return np.zeros((h, w), dtype=bool), False
@@ -967,7 +977,6 @@ def make_split(cells_df: pd.DataFrame, fold: int, split: str) -> pd.DataFrame:
         split:    'train' or 'test'
 
     Returns a filtered DataFrame with the index reset.
-    Stage-1 pretext training uses all cells (no call to make_split needed).
     Raises ValueError for invalid arguments.
     """
     if fold not in _FOLD_SAMPLES:
@@ -1022,7 +1031,7 @@ class StemCellDataset(Dataset):
     """PyTorch Dataset returning raw 4-channel cell tensors at native resolution.
 
     No transforms are applied here; pass a transform callable to apply
-    padding, normalisation, and augmentation (see transforms.py).
+    padding, normalization, and augmentation (see transforms.py).
 
     Args:
         cells_df:   output of build_cell_inventory() or make_split()
@@ -1132,7 +1141,7 @@ _OWN_CH = [0, 2, 1]
 _ELLIPSE_CACHE: dict[tuple[int, int], np.ndarray] = {}
 
 def _build_central_ellipse(pad: int, semi_r: int) -> np.ndarray:
-    """Return bool [pad, pad] circle centred at (pad/2, pad/2)."""
+    """Return bool [pad, pad] circle centered at (pad/2, pad/2)."""
     key = (pad, semi_r)
     if key not in _ELLIPSE_CACHE:
         cy, cx = pad / 2.0, pad / 2.0
@@ -1522,14 +1531,11 @@ def train(
     supervise_all_channels: bool = False,
     raw_bf_input: bool = False,
 ) -> None:
-    """Self-supervised virtual-staining pretraining (Stage 1).
+    """Train the network of one replicate-swap fold.
 
-    Uses fold-0 split: sample 1 = train, sample 2 = val (consistent with the
-    Stage-2 evaluation protocol; training on both samples is equally valid for
-    SSL since no labels are used).
-
-    Only encoder + decoder parameters are updated; task heads receive no
-    gradients and remain at their random initialisation.
+    The training replicate is split into an inner training set and an inner validation
+    set (15 %, stratified by lineage and time point), which selects the checkpoint and
+    stops the training. The test replicate is never read.
 
     Checkpoints:
         cfg.checkpoints_dir / 'model.pt'   — best val staining loss
@@ -1558,7 +1564,7 @@ def train(
     s_train  = make_split(cells, fold=cfg.FOLD, split="train")
     train_df, val_df = make_inner_val_split(
         s_train, cfg.VAL_INNER_FRAC, cfg.INNER_SPLIT_SEED)
-    # Guard: S_test must never appear in Stage-1
+    # Guard: S_test must never appear in training
     test_sample = {0: 2, 1: 1}[cfg.FOLD]
     assert not (val_df["sample"] == test_sample).any(), (
         f"val_inner contains test sample {test_sample} — leakage!"
@@ -1618,7 +1624,7 @@ def train(
     inner_ell = _build_central_ellipse(cfg.PAD_SIZE, cfg.ELLIPSE_INNER_R)
     outer_ell = _build_central_ellipse(cfg.PAD_SIZE, cfg.ELLIPSE_OUTER_R)
 
-    # ── Model + optimiser (encoder + decoder only) ────────────────────────────
+    # ── Model + optimizer (encoder + decoder only) ────────────────────────────
     model    = StemCellNet(cfg).to(device)
     stain_fn = StainingLoss(
         l1_w=cfg.STAINING_L1_W,
@@ -1774,7 +1780,7 @@ def eval_spec_on_checkpoint(
     checkpoint_path: "Path | str",
     max_cells:       int = 0,
 ) -> dict:
-    """Load a Stage-1 checkpoint and evaluate the P4 channel-specificity metric.
+    """Load a checkpoint and evaluate the P4 channel-specificity metric.
 
     GT dominant marker: loaded from cfg.labels_cache (raw-pixel P4, validated).
     Predicted dominant: P4 positivity on model output maps, per-channel z-scored
@@ -1894,7 +1900,7 @@ def eval_spec_on_checkpoint(
     # --- Model forward pass: collect predicted positivity ---
     model = StemCellNet(cfg).to(device)
     ckpt  = torch.load(checkpoint_path, map_location=device, weights_only=True)
-    model.load_state_dict(ckpt["model_state_dict"])
+    load_weights(model, ckpt["model_state_dict"])
     print(f"\n[spec_eval] loaded epoch={ckpt.get('epoch', '?')}  "
           f"val_loss={ckpt.get('val_loss', float('nan')):.4f}  "
           f"checkpoint={checkpoint_path}")

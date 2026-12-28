@@ -35,8 +35,8 @@ abstract: >-
   a prediction against a size- and stratum-matched other cell with each
   image inside its own mask, and a noise ceiling, all scored with the
   same within-cell metric (rho = |r|, the absolute within-mask Pearson
-  correlation) on the same cells. Includes the frozen per-cell tables
-  and results of a case study that reconstructs GFAP, Olig2 and NeuN maps
+  correlation) on the same cells. Includes the per-cell tables, analysis
+  scripts and results of a case study that reconstructs GFAP, Olig2 and NeuN maps
   from a single brightfield image of 120,924 neural stem cells under
   replicate-swap cross-validation.
 keywords:
@@ -47,13 +47,13 @@ keywords:
   - noise ceiling
   - neural stem cells
 license: MIT
-version: 1.0.0
-doi: 10.5281/zenodo.24624025
-date-released: '2026-11-28'
+version: 1.1.0
+doi: 10.5281/zenodo.24624024
+date-released: '2026-12-28'
 identifiers:
   - type: doi
     value: 10.5281/zenodo.24624025
-    description: This version (v1.0.0), the one the paper uses.
+    description: Version 1.0.0.
   - type: doi
     value: 10.5281/zenodo.24624024
     description: All versions; resolves to the latest.

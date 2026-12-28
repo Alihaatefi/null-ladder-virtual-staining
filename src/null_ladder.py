@@ -40,7 +40,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from src.model import (Config, StainingLoss, StemCellNet, StemCellDataset,
                       ValTransform, build_cell_inventory, load_mask_cache,
                       make_split, make_inner_val_split, _OWN_CH,
-                      _build_central_ellipse, _compute_positivity_batch)
+                      _build_central_ellipse, _compute_positivity_batch,
+                       load_weights)
 
 """Shared conventions for the reconstruction-paper asset pipeline.
 
@@ -48,7 +49,7 @@ Conventions applied by every analysis in this directory:
   - output root outputs/paper_recon/{figs,tables,percell,logs}
   - every figure written as .png (300dpi) + .pdf + .svg
   - IEEE column geometry, 8pt base font
-  - Okabe-Ito colour-blind-safe palette for quantitative plots
+  - Okabe-Ito color-blind-safe palette for quantitative plots
   - SEED=42 everywhere
 """
 
@@ -72,7 +73,7 @@ METRICS_JSON = OUTROOT / "metrics.json"
 SINGLE_W = 3.45
 DOUBLE_W = 7.16
 
-# Okabe-Ito colour-blind-safe palette
+# Okabe-Ito color-blind-safe palette
 OKABE_ITO = {
     "black":       "#000000",
     "orange":      "#E69F00",
@@ -184,7 +185,7 @@ def update_metrics_json(phase_key: str, phase_dict: dict) -> None:
 # ------------------------------------------------------------------------
 """Core reconstruction fidelity on held-out replicates (Protocol B).
 
-Inference only: loads the frozen per-fold Stage-1 checkpoints
+Inference only: loads the frozen per-fold checkpoints
 (model_fold0.pt / model_fold1.pt) and runs full-S_test inference for
 each fold. Never touches checkpoints/ or trains anything.
 
@@ -233,7 +234,7 @@ def _pearson(a: np.ndarray, b: np.ndarray) -> float:
 def central_fraction(
     marker_map: np.ndarray, cell_mask: np.ndarray, inner_r: float, disk_frac: float = 0.30,
 ) -> float:
-    """Same recipe as scripts/run_p10_visualize.py::central_fraction (the P10 statistic).
+    """Share of the marker signal within a disk of radius inner_r * disk_frac about its centroid.
 
     Region = the cell's own Otsu mask (not the fixed measurement ellipse).
     """
@@ -270,7 +271,7 @@ def run_fold(fold: int, device: torch.device, max_cells: int = 0) -> pd.DataFram
     assert ckpt_path.exists(), f"missing checkpoint: {ckpt_path}"
     model = StemCellNet(cfg).to(device)
     ckpt = torch.load(ckpt_path, map_location=device, weights_only=True)
-    model.load_state_dict(ckpt["model_state_dict"])
+    load_weights(model, ckpt["model_state_dict"])
     model.eval()
     print(f"[fidelity] fold={fold}  ckpt_epoch={ckpt.get('epoch','?')}  "
           f"val_loss={ckpt.get('val_loss', float('nan')):.4f}  N_test={len(test_df):,}")
@@ -482,7 +483,7 @@ def fig_qual_montage(all_df: pd.DataFrame, device: torch.device) -> None:
         ckpt_path = cfgs[f].checkpoints_dir / f"model_fold{f}.pt"
         m = StemCellNet(cfgs[f]).to(device)
         ckpt = torch.load(ckpt_path, map_location=device, weights_only=True)
-        m.load_state_dict(ckpt["model_state_dict"])
+        load_weights(m, ckpt["model_state_dict"])
         m.eval()
         models[f] = m
 
@@ -652,7 +653,7 @@ def run_fidelity() -> None:
 # ------------------------------------------------------------------------
 """The baseline / null ladder (the most important honesty gate).
 
-Inference only. For each fold's frozen Stage-1 checkpoint, on the same S_test
+Inference only. For each fold's frozen checkpoint, on the same S_test
 cells as the fidelity analysis, scores five null predictors plus the decisive shuffled-pairing
 control against the model's own predictions (reused from the fidelity analysis' per-cell cache
 where possible). Reports Delta_specific = mean(pearson_own_matched) -
@@ -695,7 +696,7 @@ def collect_fold_arrays(fold: int, device: torch.device, max_cells: int = 0) -> 
     ckpt_path = cfg.checkpoints_dir / f"model_fold{fold}.pt"
     model = StemCellNet(cfg).to(device)
     ckpt = torch.load(ckpt_path, map_location=device, weights_only=True)
-    model.load_state_dict(ckpt["model_state_dict"])
+    load_weights(model, ckpt["model_state_dict"])
     model.eval()
 
     ds = StemCellDataset(test_df, cfg, ValTransform(cfg), masks)
@@ -822,7 +823,7 @@ def build_shuffled_pairs(meta: pd.DataFrame, n_perms: int = 6, tol: float = 0.10
 # ---------------------------------------------------------------------------
 
 def _masked_pearson_stack(pred_stack: np.ndarray, real_stack: np.ndarray, mask_stack: np.ndarray) -> np.ndarray:
-    """Per-cell within-mask Pearson for stacked [N,H,W] arrays. Vectorised over cells."""
+    """Per-cell within-mask Pearson for stacked [N,H,W] arrays. Vectorized over cells."""
     N = pred_stack.shape[0]
     out = np.full(N, np.nan, dtype=np.float64)
     for i in range(N):
@@ -1202,7 +1203,7 @@ answerable from the frozen per-cell table with no inference:
    Pearson r. Correlations are not additive, so the conventional treatment is to
    average in Fisher z and transform back. If the two agree the convention is
    immaterial and saying so closes the question; if they disagree, the gaps
-   themselves are partly an artefact of the choice.
+   themselves are partly an artifact of the choice.
 
 2. UNCERTAINTY. The manuscript prints cell-level bootstrap CIs while also arguing
    that cells within a replicate are not independent, which is inconsistent. The

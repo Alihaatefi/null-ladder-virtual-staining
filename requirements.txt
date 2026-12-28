@@ -2,7 +2,7 @@
 #
 # Two pins are load-bearing rather than cautious: pandas<3 and scikit-learn<1.7.
 # The frozen per-cell tables in data/ were written by pandas 2, and the linear
-# baselines depend on scikit-learn's pre-1.7 behaviour; newer majors change both.
+# baselines depend on scikit-learn's pre-1.7 behavior; newer majors change both.
 
 # --- core scientific stack ---
 numpy>=1.26,<2.1

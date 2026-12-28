@@ -1,10 +1,10 @@
 # A Null Ladder for Label-Free Marker Reconstruction
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24624025.svg)](https://doi.org/10.5281/zenodo.24624025)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24624024.svg)](https://doi.org/10.5281/zenodo.24624024)
 
 Code and frozen results for the paper of the same name, *"with Application to Virtual
 Staining of Neural Stem Cells."* A predicted-versus-real correlation is the usual way to report label-free stain
-prediction, and alone it is hard to read: segmented cells are centred and convex, so a
+prediction, and alone it is hard to read: segmented cells are centered and convex, so a
 generic blob already scores well. The **null ladder** is a set of predictors carrying no
 cell-specific information, scored under one metric on the same cells and closed by a
 noise ceiling. Over 120,924 cells the model reaches 0.891, a blurred silhouette 0.688.
@@ -25,17 +25,31 @@ Runs a frozen fold on `data/sample_cell.npz` and writes `demo_output.png`: brigh
 in, three predicted maps, the real captures below and the shape-prior null beside them,
 printing each correlation next to that null.
 
-## Reproducing
+## Reproducing the paper
 
 ```bash
-python src/null_ladder.py statistics   # no images, no GPU, no model
-diff outputs/ladder_stats/ladder_statistics.md results/ladder_statistics.md
+python reproduce_paper.py              # every number of the paper; no images, no GPU
 ```
 
-The diff is empty: it reproduces the file the paper's `rho = 0.891 [0.877, 0.903]` is
-quoted from. With the full images, `src/null_ladder.py fidelity` writes the per-cell predictions
-and `ladder` scores every rung; it is the reference implementation. `src/model.py` is
-the U-Net (3,349,763 parameters), its loss and preprocessing.
+It recomputes each value of the text, the tables and the S1 Appendix from the per-cell tables in
+`data/` and prints it beside the printed one ([results/reproduction.md](results/reproduction.md)
+is its output). `python src/null_ladder.py statistics` rebuilds `results/ladder_statistics.md`.
+
+To rebuild the tables from the images, download the dataset (below), unpack its folders into
+`data/`, and run
+
+```bash
+python -m analyses.prepare             # cell table, masks and padded planes
+python src/null_ladder.py fidelity     # the paper's two networks on their held-out cells
+python src/null_ladder.py ladder       # every rung of the ladder
+python -m analyses.cells               # regions, blur widths, IoU, noise ceiling, spectra
+python -m analyses.independent         # the six independent experiments
+python -m analyses.learned             # baselines, seeds, ablations, temporal transfer
+```
+
+These commands rewrite the tables in `data/`. The last one needs the 30 weight files described in [weights/README.md](weights/README.md).
+`analyses/ounkomol.py` applies the ladder to the data of Ounkomol et al., and
+`training/train.py` holds the training procedure of every network.
 
 ## Applying the ladder elsewhere
 
@@ -53,14 +67,13 @@ and matched on size. Two assume segmented objects: the **shape prior** and that 
 
 ## Contents
 
-`src/` model and ladder · `checkpoints/` the two replicate-swap folds · `data/` the
-sample cell and the per-cell tables each rung uses · `results/` `metrics.json`, the
-source of record, and the frozen tables · `docs/` the survey and the pipeline figure.
+`src/` model and ladder · `analyses/` the image-level analyses · `training/` how each network was
+trained · `checkpoints/` the two networks of the paper · `weights/` where the others are ·
+`data/` the per-cell tables ([data/README.md](data/README.md)) and the sample cell · `results/`
+the frozen results · `docs/` the literature survey and the pipeline figure.
 
 [docs/survey.md](docs/survey.md) scores thirteen label-free reconstruction papers
-against a criterion fixed before reading — none reports a null floor. The remaining
-analyses of the paper (learned baselines, multi-seed runs, temporal transfer and the independent
-experiments) and their checkpoints are available from the corresponding author on reasonable request.
+against a criterion fixed before reading: none reports a null floor.
 Images are third-party: Zhu et al., *Nature Communications* 12:2614 (2021), on figshare
 at [doi:10.6084/m9.figshare.13070666](https://doi.org/10.6084/m9.figshare.13070666);
 linked, not re-hosted.
@@ -70,5 +83,6 @@ linked, not re-hosted.
 The code is MIT ([LICENSE](LICENSE)); the trained weights, the per-cell tables and the results are
 CC BY 4.0 ([LICENSE-DATA](LICENSE-DATA)). Please cite the paper and this repository
 ([CITATION.cff](CITATION.cff)): A. Hatefi, M. Vafaiee, H. Azarnoush, *A Null Ladder for Label-Free
-Marker Reconstruction, with Application to Virtual Staining of Neural Stem Cells* (submitted). The version the paper
-uses is archived on Zenodo as v1.0.0, [doi:10.5281/zenodo.24624025](https://doi.org/10.5281/zenodo.24624025).
+Marker Reconstruction, with Application to Virtual Staining of Neural Stem Cells* (submitted). All versions are
+archived on Zenodo under [doi:10.5281/zenodo.24624024](https://doi.org/10.5281/zenodo.24624024); v1.0.0 is
+[doi:10.5281/zenodo.24624025](https://doi.org/10.5281/zenodo.24624025).

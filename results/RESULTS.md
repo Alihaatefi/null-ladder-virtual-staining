@@ -95,5 +95,5 @@ Olig2 on NT-3 and LN: model 0.920, shape prior 0.781, margin +0.139; training ne
 
 ## Unchanged (do not involve the within-cell correlation)
 
-Positivity and central-fraction correlations (across cells), calibration slopes, noise ceilings, triage and trajectory numbers, the colour (angular-error) analysis,
+Positivity and central-fraction correlations (across cells), calibration slopes, noise ceilings, triage and trajectory numbers, the color (angular-error) analysis,
 SSIM/MAE, parameter counts and GFLOPs: as reported in the paper.
